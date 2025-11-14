@@ -60,3 +60,10 @@ export const history = [
     { id: "HIST003", date: "2024-05-28", animal: "Buffalo", diagnosis: " indigestion", vet: "Self-treated", status: "Resolved" },
     { id: "HIST004", date: "2024-05-20", animal: "Cow", diagnosis: "Foot-and-Mouth Disease", vet: "Dr. Priya Sharma", status: "Resolved" },
 ];
+
+export const vaccinationReminders = [
+  { id: "VAC001", animalId: "Cow-A1", vaccine: "FMD Vaccine", dueDate: "2024-08-15", status: "Upcoming" },
+  { id: "VAC002", animalId: "Goat-G5", vaccine: "PPR Vaccine", dueDate: "2024-07-25", status: "Due" },
+  { id: "VAC003", animalId: "Buffalo-B2", vaccine: "Blackleg Vaccine", dueDate: "2024-07-10", status: "Overdue" },
+  { id: "VAC004", animalId: "Herd-C", vaccine: "Brucellosis", dueDate: "2024-09-01", status: "Upcoming" },
+];

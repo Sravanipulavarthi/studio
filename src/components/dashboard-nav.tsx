@@ -13,6 +13,7 @@ import {
   Phone,
   FilePlus2,
   Archive,
+  ShieldCheck,
 } from "lucide-react";
 import {
   Sidebar,
@@ -32,6 +33,7 @@ const navItems = [
   { href: "/dashboard/history", icon: History, label: "Case History" },
   { href: "/dashboard/records", icon: Archive, label: "Records" },
   { href: "/dashboard/assignment", icon: Users, label: "Manual Assignment" },
+  { href: "/dashboard/vaccination", icon: ShieldCheck, label: "Vaccination" },
   { href: "/dashboard/map", icon: Map, label: "Nearby Vets" },
   { href: "/dashboard/diseases", icon: BookOpen, label: "Disease Info" },
   { href: "/dashboard/alerts", icon: Bell, label: "Alerts" },
