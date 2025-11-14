@@ -13,7 +13,7 @@ export const cases = [
 ];
 
 export const hospitals = [
-    { id: 1, name: 'City Vet Clinic', distance: '3 km', location: 'Vijayawada, Andhra Pradesh', phone: '+918662474242' },
+    { id: 1, name: 'City Vet Clinic', distance: '3 km', location: 'Vijayawada, Andhra Pradesh', phone: '+919502561672' },
     { id: 2, name: 'Kadapa Animal Care', distance: '8 km', location: 'Kadapa, Andhra Pradesh', phone: '+918562244163' },
     { id: 3, name: 'Nellore Pet Hospital', distance: '10 km', location: 'Nellore, Andhra Pradesh', phone: '+918612331656' },
     { id: 4, name: 'Eluru Veterinary Services', distance: '5 km', location: 'Eluru, Andhra Pradesh', phone: '+918812230232' },
