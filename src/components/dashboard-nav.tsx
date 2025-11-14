@@ -12,6 +12,7 @@ import {
   Bell,
   Phone,
   FilePlus2,
+  Archive,
 } from "lucide-react";
 import {
   Sidebar,
@@ -29,6 +30,7 @@ const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/dashboard/diagnosis", icon: FilePlus2, label: "New Diagnosis" },
   { href: "/dashboard/history", icon: History, label: "Case History" },
+  { href: "/dashboard/records", icon: Archive, label: "Records" },
   { href: "/dashboard/assignment", icon: Users, label: "Manual Assignment" },
   { href: "/dashboard/map", icon: Map, label: "Nearby Vets" },
   { href: "/dashboard/diseases", icon: BookOpen, label: "Disease Info" },
