@@ -1,4 +1,4 @@
-
+import React from "react";
 import { cn } from "@/lib/utils";
 import { CaseStatus } from "@/lib/data";
 import { CheckCircle2 } from "lucide-react";
