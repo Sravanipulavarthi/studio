@@ -1,8 +1,4 @@
-import dynamic from 'next/dynamic'
-
-const DashboardLayoutClient = dynamic(() => import('./layout-client'), {
-  ssr: false,
-})
+import DashboardLayoutClient from './layout-client';
 
 export default function DashboardLayout({
   children,
