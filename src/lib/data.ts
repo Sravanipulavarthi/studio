@@ -1,4 +1,5 @@
 
+
 export const doctors = [
   { 
     id: "1", 
@@ -133,7 +134,7 @@ export const diseases = [
         symptoms: "Fever, blisters on the tongue, mouth, and feet, drooling, reluctance to move.",
         treatment: "Supportive care to prevent secondary infections. No specific cure. Vaccination is key for prevention.",
         prevention: "Regular vaccination, quarantine of new animals, biosecurity measures.",
-        imageUrl: "https://picsum.photos/seed/fmd/400/200",
+        imageUrl: "https://images.unsplash.com/photo-1570201171122-8250672535a9?w=400&h=200&fit=crop",
         imageHint: "sick cow"
     },
     {
@@ -142,7 +143,7 @@ export const diseases = [
         symptoms: "Lameness, swelling with a crackling sound on pressing the affected muscle, fever, loss of appetite.",
         treatment: "High doses of penicillin if caught early, but often fatal. Vaccination is crucial.",
         prevention: "Vaccinate calves at 3-4 months of age.",
-        imageUrl: "https://picsum.photos/seed/blackleg/400/200",
+        imageUrl: "https://images.unsplash.com/photo-1590393282258-2d9568434193?w=400&h=200&fit=crop",
         imageHint: "lame cow"
     },
     {
@@ -151,7 +152,7 @@ export const diseases = [
         symptoms: "Inflammation of the udder, clots or flakes in milk, swollen or hard udder, fever.",
         treatment: "Antibiotics (intramammary or systemic), frequent milking, anti-inflammatory drugs.",
         prevention: "Maintain clean and dry bedding, proper milking hygiene, post-milking teat dipping.",
-        imageUrl: "https://picsum.photos/seed/mastitis/400/200",
+        imageUrl: "https://images.unsplash.com/photo-1425082661705-1834bfd09d64?w=400&h=200&fit=crop",
         imageHint: "cow udder"
     },
     {
@@ -160,7 +161,7 @@ export const diseases = [
         symptoms: "High fever, sores in the mouth, diarrhea, pneumonia, discharge from eyes and nose.",
         treatment: "Supportive care, antibiotics for secondary bacterial infections. Highly contagious with high mortality.",
         prevention: "Vaccination is highly effective.",
-        imageUrl: "https://picsum.photos/seed/ppr/400/200",
+        imageUrl: "https://images.unsplash.com/photo-1508244453434-a0a3a4695029?w=400&h=200&fit=crop",
         imageHint: "sick goat"
     },
     {
@@ -169,7 +170,7 @@ export const diseases = [
         symptoms: "High fever, profuse salivation, swelling in the throat and neck region, respiratory distress.",
         treatment: "Antibiotics like penicillin or oxytetracycline if administered very early. Mortality rate is high.",
         prevention: "Pre-monsoon vaccination is the most effective measure.",
-        imageUrl: "https://picsum.photos/seed/hs/400/200",
+        imageUrl: "https://images.unsplash.com/photo-1629881141748-499c8537c355?w=400&h=200&fit=crop",
         imageHint: "sick buffalo"
     },
     {
@@ -178,7 +179,7 @@ export const diseases = [
         symptoms: "Sudden death is the most common sign. Other signs include high fever, staggering, and difficulty breathing. Dark, tarry blood may ooze from body openings.",
         treatment: "Usually ineffective due to rapid progression. Penicillin can be used in early stages.",
         prevention: "Annual vaccination in endemic areas. Do not open the carcass of an animal suspected of having Anthrax.",
-        imageUrl: "https://picsum.photos/seed/anthrax/400/200",
+        imageUrl: "https://images.unsplash.com/photo-1606836643764-a7873d693582?w=400&h=200&fit=crop",
         imageHint: "dead animal"
     },
     {
@@ -187,7 +188,7 @@ export const diseases = [
         symptoms: "In females, abortion or stillbirth is the most common sign. In males, inflammation of the testicles.",
         treatment: "No practical treatment for infected animals. Culling is often recommended to control spread.",
         prevention: "Vaccination of female calves, testing and removal of infected animals.",
-        imageUrl: "https://picsum.photos/seed/brucellosis/400/200",
+        imageUrl: "https://images.unsplash.com/photo-1598808600898-7c851a719c8f?w=400&h=200&fit=crop",
         imageHint: "pregnant cow"
     }
 ];
@@ -214,3 +215,6 @@ export const vaccinationReminders = [
   { id: "VAC002", animalId: "Goat - Billy", vaccine: "PPR Vaccine", dueDate: "2024-07-25", status: "Due" },
   { id: "VAC003", animalId: "Buffalo - Bubba", vaccine: "Blackleg Vaccine", dueDate: "2024-07-10", status: "Overdue" },
 ];
+
+
+    
