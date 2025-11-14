@@ -14,6 +14,7 @@ import {
   FilePlus2,
   Archive,
   ShieldCheck,
+  Stethoscope,
 } from "lucide-react";
 import {
   Sidebar,
@@ -30,6 +31,7 @@ import { Button } from "@/components/ui/button";
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/dashboard/diagnosis", icon: FilePlus2, label: "New Diagnosis" },
+  { href: "/dashboard/doctors", icon: Stethoscope, label: "Doctors" },
   { href: "/dashboard/history", icon: History, label: "Case History" },
   { href: "/dashboard/records", icon: Archive, label: "Records" },
   { href: "/dashboard/assignment", icon: Users, label: "Manual Assignment" },
