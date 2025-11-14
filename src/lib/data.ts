@@ -11,10 +11,66 @@ export type CaseStatus = "Reported" | "Assigned" | "Accepted" | "Visited" | "Com
 const caseTimelineSteps: CaseStatus[] = ["Reported", "Assigned", "Accepted", "Visited", "Completed"];
 
 export const cases = [
-  { id: "CASE001", animal: "Cow", farmer: "Ramesh", status: "Open", symptoms: "High fever, loss of appetite", assignedDoctor: null, currentStatus: "Reported" as CaseStatus, timeline: caseTimelineSteps },
-  { id: "CASE002", animal: "Goat", farmer: "Suresh", status: "In Progress", symptoms: "Coughing and difficulty breathing", assignedDoctor: "Dr. Vikram Singh", currentStatus: "Assigned" as CaseStatus, timeline: caseTimelineSteps },
-  { id: "CASE003", animal: "Buffalo", farmer: "Meena", status: "Open", symptoms: "Skin lesions and itching", assignedDoctor: null, currentStatus: "Reported" as CaseStatus, timeline: caseTimelineSteps },
-  { id: "CASE004", animal: "Cow", farmer: "Lalita", status: "Closed", symptoms: "Limping and swollen joints", assignedDoctor: "Dr. Anjali Rao", currentStatus: "Completed" as CaseStatus, timeline: caseTimelineSteps },
+  { 
+    id: "CASE001", 
+    animal: "Cow", 
+    farmer: "Ramesh", 
+    status: "Open", 
+    symptoms: "High fever, loss of appetite, and reluctance to move. Some drooling observed.", 
+    assignedDoctor: null, 
+    currentStatus: "Reported" as CaseStatus, 
+    timeline: caseTimelineSteps,
+    details: {
+        aiDiagnosis: "Suspected Foot-and-Mouth Disease (FMD) based on symptoms.",
+        suggestedMedicines: "Supportive care. Isolate the animal. Consult a vet immediately for confirmation. Anti-inflammatory drugs may be needed.",
+        doctorNotes: "Initial report from farmer. Awaiting vet assignment."
+    } 
+  },
+  { 
+    id: "CASE002", 
+    animal: "Goat", 
+    farmer: "Suresh", 
+    status: "In Progress", 
+    symptoms: "Persistent coughing, rapid and difficulty breathing. Nasal discharge is also present.", 
+    assignedDoctor: "Dr. Vikram Singh", 
+    currentStatus: "Assigned" as CaseStatus, 
+    timeline: caseTimelineSteps,
+    details: {
+        aiDiagnosis: "Indicative of Peste des Petits Ruminants (PPR) or severe pneumonia.",
+        suggestedMedicines: "Antibiotics for secondary infections. Keep the animal warm and hydrated. Veterinary intervention is critical.",
+        doctorNotes: "Dr. Singh has been assigned. Awaiting his acceptance of the case."
+    } 
+  },
+  { 
+    id: "CASE003", 
+    animal: "Buffalo", 
+    farmer: "Meena", 
+    status: "Open", 
+    symptoms: "Multiple itchy skin lesions, hair loss in patches, and constant scratching against surfaces.", 
+    assignedDoctor: null, 
+    currentStatus: "Reported" as CaseStatus, 
+    timeline: caseTimelineSteps,
+    details: {
+        aiDiagnosis: "Possible mange (parasitic infection) or a fungal skin disease.",
+        suggestedMedicines: "Antiparasitic washes or injections. A skin scraping analysis by a vet is recommended for accurate diagnosis.",
+        doctorNotes: "New case reported. Ready for doctor assignment."
+    }
+  },
+  { 
+    id: "CASE004", 
+    animal: "Cow", 
+    farmer: "Lalita", 
+    status: "Closed", 
+    symptoms: "Initial complaint was limping and swollen joints. Animal was treated for a joint infection.", 
+    assignedDoctor: "Dr. Anjali Rao", 
+    currentStatus: "Completed" as CaseStatus, 
+    timeline: caseTimelineSteps,
+    details: {
+        aiDiagnosis: "Bacterial joint infection.",
+        suggestedMedicines: "Course of broad-spectrum antibiotics was completed.",
+        doctorNotes: "Case successfully resolved by Dr. Rao. The cow has fully recovered. Follow-up in 2 weeks advised."
+    }
+  },
 ];
 
 export const hospitals = [
@@ -85,7 +141,7 @@ export const alerts = [
 
 export const history = [
     { id: "HIST001", date: "2024-06-15", animal: "Cow", diagnosis: "Mastitis", vet: "Dr. Anjali Rao", status: "Resolved" },
-    { id: "HIST002", date: "2024-06-10", animal: "Goat", diagnosis: "Pneumonia", vet: "Dr. Vikram Singh", status: "Resolved" },
+    { id: "HIST002", date: "2024--06-10", animal: "Goat", diagnosis: "Pneumonia", vet: "Dr. Vikram Singh", status: "Resolved" },
     { id: "HIST003", date: "2024-05-28", animal: "Buffalo", diagnosis: " indigestion", vet: "Self-treated", status: "Resolved" },
     { id: "HIST004", date: "2024-05-20", animal: "Cow", diagnosis: "Foot-and-Mouth Disease", vet: "Dr. Priya Sharma", status: "Resolved" },
 ];
