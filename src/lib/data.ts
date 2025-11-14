@@ -6,11 +6,15 @@ export const doctors = [
   { id: "4", name: "Dr. Rajesh Kumar", availability: "Available" },
 ];
 
+export type CaseStatus = "Reported" | "Assigned" | "Accepted" | "Visited" | "Completed";
+
+const caseTimelineSteps: CaseStatus[] = ["Reported", "Assigned", "Accepted", "Visited", "Completed"];
+
 export const cases = [
-  { id: "CASE001", animal: "Cow", farmer: "Ramesh", status: "Open", symptoms: "High fever, loss of appetite", assignedDoctor: null },
-  { id: "CASE002", animal: "Goat", farmer: "Suresh", status: "In Progress", symptoms: "Coughing and difficulty breathing", assignedDoctor: "Dr. Vikram Singh" },
-  { id: "CASE003", animal: "Buffalo", farmer: "Meena", status: "Open", symptoms: "Skin lesions and itching", assignedDoctor: null },
-  { id: "CASE004", animal: "Cow", farmer: "Lalita", status: "Closed", symptoms: "Limping and swollen joints", assignedDoctor: "Dr. Anjali Rao" },
+  { id: "CASE001", animal: "Cow", farmer: "Ramesh", status: "Open", symptoms: "High fever, loss of appetite", assignedDoctor: null, currentStatus: "Reported" as CaseStatus, timeline: caseTimelineSteps },
+  { id: "CASE002", animal: "Goat", farmer: "Suresh", status: "In Progress", symptoms: "Coughing and difficulty breathing", assignedDoctor: "Dr. Vikram Singh", currentStatus: "Assigned" as CaseStatus, timeline: caseTimelineSteps },
+  { id: "CASE003", animal: "Buffalo", farmer: "Meena", status: "Open", symptoms: "Skin lesions and itching", assignedDoctor: null, currentStatus: "Reported" as CaseStatus, timeline: caseTimelineSteps },
+  { id: "CASE004", animal: "Cow", farmer: "Lalita", status: "Closed", symptoms: "Limping and swollen joints", assignedDoctor: "Dr. Anjali Rao", currentStatus: "Completed" as CaseStatus, timeline: caseTimelineSteps },
 ];
 
 export const hospitals = [

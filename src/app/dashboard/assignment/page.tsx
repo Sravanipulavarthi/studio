@@ -7,6 +7,7 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
+  CardFooter,
 } from "@/components/ui/card";
 import {
   Select,
@@ -19,10 +20,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { doctors, cases as initialCases } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
-import { PawPrint, Clock, CheckCircle, ListFilter, UserCheck } from "lucide-react";
+import { PawPrint, UserCheck } from "lucide-react";
+import { CaseTimeline } from "@/components/case-timeline";
+import React from 'react';
 
 type Case = (typeof initialCases)[0];
-type Doctor = (typeof doctors)[0];
 
 const animalIcons: { [key: string]: React.ElementType } = {
   Cow: () => <PawPrint className="h-5 w-5 text-gray-500" />,
@@ -53,7 +55,7 @@ export default function AssignmentPage() {
     setCases((prevCases) =>
       prevCases.map((c) =>
         c.id === caseId
-          ? { ...c, assignedDoctor: doctorName, status: "In Progress" }
+          ? { ...c, assignedDoctor: doctorName, status: "In Progress", currentStatus: "Assigned" }
           : c
       )
     );
@@ -114,7 +116,7 @@ export default function AssignmentPage() {
                 </div>
             </div>
           
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
                 {filteredCases.map((c) => {
                     const AnimalIcon = animalIcons[c.animal] || PawPrint;
                     return (
@@ -131,7 +133,7 @@ export default function AssignmentPage() {
                                     {getStatusBadge(c.status)}
                                 </div>
                             </CardHeader>
-                            <CardContent className="flex-grow space-y-3">
+                            <CardContent className="flex-grow space-y-4">
                                 <p className="text-sm text-muted-foreground line-clamp-2">{c.symptoms}</p>
                                 <div>
                                     <h4 className="text-sm font-semibold mb-2 flex items-center gap-2"><UserCheck className="text-primary"/> Assigned Veterinarian</h4>
@@ -156,6 +158,10 @@ export default function AssignmentPage() {
                                     )}
                                 </div>
                             </CardContent>
+                             <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
+                                <h4 className="text-sm font-semibold">Case Progress</h4>
+                                <CaseTimeline steps={c.timeline} currentStep={c.currentStatus} />
+                            </CardFooter>
                         </Card>
                     )
                 })}
