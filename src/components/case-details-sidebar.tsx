@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cases, doctors } from "@/lib/data";
-import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2 } from "lucide-react";
+import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2, Utensils } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { analyzeAnimalImage } from "@/ai/flows/animal-image-analysis";
@@ -140,6 +140,14 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
                      <h3 className="text-lg font-semibold flex items-center mb-2"><Pill className="mr-2 h-5 w-5 text-primary"/>Suggested Medicines</h3>
                     <p className="text-sm text-muted-foreground bg-green-50 border border-green-200 p-3 rounded-md">{caseData.details.suggestedMedicines}</p>
                 </div>
+
+                {caseData.details.aiFoodRecommendation && (
+                    <div className="space-y-2">
+                        <h3 className="text-lg font-semibold flex items-center mb-2"><Utensils className="mr-2 h-5 w-5 text-primary"/>AI Food Recommendation</h3>
+                        <p className="text-sm text-muted-foreground bg-orange-50 border border-orange-200 p-3 rounded-md">{caseData.details.aiFoodRecommendation}</p>
+                    </div>
+                )}
+
                 <Separator />
 
                 {/* Doctor Assignment */}

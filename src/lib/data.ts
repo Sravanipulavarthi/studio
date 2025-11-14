@@ -23,7 +23,8 @@ export const cases = [
     details: {
         aiDiagnosis: "Suspected Foot-and-Mouth Disease (FMD) based on symptoms.",
         suggestedMedicines: "Supportive care. Isolate the animal. Consult a vet immediately for confirmation. Anti-inflammatory drugs may be needed.",
-        doctorNotes: "Initial report from farmer. Awaiting vet assignment."
+        doctorNotes: "Initial report from farmer. Awaiting vet assignment.",
+        aiFoodRecommendation: ""
     } 
   },
   { 
@@ -38,7 +39,8 @@ export const cases = [
     details: {
         aiDiagnosis: "Indicative of Peste des Petits Ruminants (PPR) or severe pneumonia.",
         suggestedMedicines: "Antibiotics for secondary infections. Keep the animal warm and hydrated. Veterinary intervention is critical.",
-        doctorNotes: "Dr. Singh has been assigned. Awaiting his acceptance of the case."
+        doctorNotes: "Dr. Singh has been assigned. Awaiting his acceptance of the case.",
+        aiFoodRecommendation: "Offer soft, palatable, and easily digestible green fodder. Ensure constant access to clean water, possibly with electrolytes."
     } 
   },
   { 
@@ -53,7 +55,8 @@ export const cases = [
     details: {
         aiDiagnosis: "Possible mange (parasitic infection) or a fungal skin disease.",
         suggestedMedicines: "Antiparasitic washes or injections. A skin scraping analysis by a vet is recommended for accurate diagnosis.",
-        doctorNotes: "New case reported. Ready for doctor assignment."
+        doctorNotes: "New case reported. Ready for doctor assignment.",
+        aiFoodRecommendation: ""
     }
   },
   { 
@@ -68,7 +71,8 @@ export const cases = [
     details: {
         aiDiagnosis: "Bacterial joint infection.",
         suggestedMedicines: "Course of broad-spectrum antibiotics was completed.",
-        doctorNotes: "Case successfully resolved by Dr. Rao. The cow has fully recovered. Follow-up in 2 weeks advised."
+        doctorNotes: "Case successfully resolved by Dr. Rao. The cow has fully recovered. Follow-up in 2 weeks advised.",
+        aiFoodRecommendation: "Return to normal high-quality fodder. Supplement with mineral mixture to support bone and joint health."
     }
   },
 ];

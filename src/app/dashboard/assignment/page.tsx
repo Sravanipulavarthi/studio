@@ -26,6 +26,7 @@ import { CaseTimeline } from "@/components/case-timeline";
 import { CaseDetailsSidebar } from "@/components/case-details-sidebar";
 import { cn } from "@/lib/utils";
 import React from 'react';
+import { getFoodRecommendation } from "@/ai/flows/food-recommendation";
 
 type Case = (typeof initialCases)[0];
 
@@ -55,10 +56,36 @@ export default function AssignmentPage() {
   const [animalFilter, setAnimalFilter] = useState("all");
   const { toast } = useToast();
 
-  const handleAssignDoctor = (caseId: string, doctorName: string) => {
+  const handleAssignDoctor = async (caseId: string, doctorName: string) => {
+    const targetCase = cases.find(c => c.id === caseId);
+    if (!targetCase) return;
+
+    toast({
+        title: "Assigning Doctor & Getting Recommendations...",
+        description: "Please wait a moment.",
+    });
+
+    let foodRecommendation = "Could not retrieve recommendation.";
+    try {
+        const result = await getFoodRecommendation({ symptoms: targetCase.symptoms });
+        foodRecommendation = result.recommendation;
+    } catch(e) {
+        console.error("Failed to get food recommendation", e);
+    }
+
+
     const updatedCases = cases.map((c) =>
       c.id === caseId
-        ? { ...c, assignedDoctor: doctorName, status: "In Progress", currentStatus: "Assigned" as const }
+        ? { 
+            ...c, 
+            assignedDoctor: doctorName, 
+            status: "In Progress", 
+            currentStatus: "Assigned" as const,
+            details: {
+                ...c.details,
+                aiFoodRecommendation: foodRecommendation,
+            }
+          }
         : c
     );
     setCases(updatedCases);
@@ -68,7 +95,7 @@ export default function AssignmentPage() {
     }
     toast({
       title: "Doctor Assigned!",
-      description: `${doctorName} has been assigned to case ${caseId}.`,
+      description: `${doctorName} has been assigned and an AI food recommendation has been generated.`,
     });
   };
   
@@ -174,4 +201,3 @@ export default function AssignmentPage() {
     </div>
   );
 }
-
