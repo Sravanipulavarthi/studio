@@ -1,9 +1,9 @@
 
 export const doctors = [
-  { id: "1", name: "Dr. Anjali Rao" },
-  { id: "2", name: "Dr. Vikram Singh" },
-  { id: "3", name: "Dr. Priya Sharma" },
-  { id: "4", name: "Dr. Rajesh Kumar" },
+  { id: "1", name: "Dr. Anjali Rao", availability: "Available" },
+  { id: "2", name: "Dr. Vikram Singh", availability: "Busy" },
+  { id: "3", name: "Dr. Priya Sharma", availability: "Available" },
+  { id: "4", name: "Dr. Rajesh Kumar", availability: "Available" },
 ];
 
 export const cases = [
