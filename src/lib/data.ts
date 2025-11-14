@@ -13,9 +13,12 @@ export const cases = [
 ];
 
 export const hospitals = [
-  { id: 1, name: 'Govt. Veterinary Hospital, Vikarabad', distance: '5 km', location: 'Vikarabad, Telangana' },
-  { id: 2, name: 'Sunrise Veterinary Clinic', distance: '12 km', location: 'Tandur, Telangana' },
-  { id: 3, name: 'Paws & Hooves Care', distance: '15 km', location: 'Sadashivpet, Telangana' },
+    { id: 1, name: 'City Vet Clinic', distance: '3 km', location: 'Vijayawada, Andhra Pradesh' },
+    { id: 2, name: 'Kadapa Animal Care', distance: '8 km', location: 'Kadapa, Andhra Pradesh' },
+    { id: 3, name: 'Nellore Pet Hospital', distance: '10 km', location: 'Nellore, Andhra Pradesh' },
+    { id: 4, name: 'Eluru Veterinary Services', distance: '5 km', location: 'Eluru, Andhra Pradesh' },
+    { id: 5, name: 'Guntur Livestock Clinic', distance: '12 km', location: 'Guntur, Andhra Pradesh' },
+    { id: 6, name: 'Hyderabad Pet Care', distance: '15 km', location: 'Hyderabad, Telangana' },
 ];
 
 export const diseases = [
