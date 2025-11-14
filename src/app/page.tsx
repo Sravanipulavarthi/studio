@@ -37,7 +37,6 @@ export default function LoginPage() {
                 type="email"
                 placeholder="farmer@example.com"
                 required
-                defaultValue="farmer@example.com"
               />
             </div>
             <div className="space-y-2">
@@ -50,7 +49,7 @@ export default function LoginPage() {
                   Forgot your password?
                 </Link>
               </div>
-              <Input id="password" type="password" required defaultValue="password" />
+              <Input id="password" type="password" required />
             </div>
             <Link href="/dashboard" className="w-full">
               <Button className="w-full">Login</Button>
