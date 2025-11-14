@@ -13,12 +13,12 @@ export const cases = [
 ];
 
 export const hospitals = [
-    { id: 1, name: 'City Vet Clinic', distance: '3 km', location: 'Vijayawada, Andhra Pradesh' },
-    { id: 2, name: 'Kadapa Animal Care', distance: '8 km', location: 'Kadapa, Andhra Pradesh' },
-    { id: 3, name: 'Nellore Pet Hospital', distance: '10 km', location: 'Nellore, Andhra Pradesh' },
-    { id: 4, name: 'Eluru Veterinary Services', distance: '5 km', location: 'Eluru, Andhra Pradesh' },
-    { id: 5, name: 'Guntur Livestock Clinic', distance: '12 km', location: 'Guntur, Andhra Pradesh' },
-    { id: 6, name: 'Hyderabad Pet Care', distance: '15 km', location: 'Hyderabad, Telangana' },
+    { id: 1, name: 'City Vet Clinic', distance: '3 km', location: 'Vijayawada, Andhra Pradesh', phone: '+918662474242' },
+    { id: 2, name: 'Kadapa Animal Care', distance: '8 km', location: 'Kadapa, Andhra Pradesh', phone: '+918562244163' },
+    { id: 3, name: 'Nellore Pet Hospital', distance: '10 km', location: 'Nellore, Andhra Pradesh', phone: '+918612331656' },
+    { id: 4, name: 'Eluru Veterinary Services', distance: '5 km', location: 'Eluru, Andhra Pradesh', phone: '+918812230232' },
+    { id: 5, name: 'Guntur Livestock Clinic', distance: '12 km', location: 'Guntur, Andhra Pradesh', phone: '+918632220102' },
+    { id: 6, name: 'Hyderabad Pet Care', distance: '15 km', location: 'Hyderabad, Telangana', phone: '+914023352636' },
 ];
 
 export const diseases = [

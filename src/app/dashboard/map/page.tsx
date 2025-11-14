@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   Card,
   CardHeader,
@@ -49,13 +50,17 @@ export default function MapPage() {
                         <span>{hospital.location}</span>
                     </div>
                      <div className="flex gap-2">
-                        <Button className="w-full">
-                            <Phone className="mr-2 h-4 w-4" />
-                            Call Now
-                        </Button>
-                        <Button variant="outline" className="w-full">
-                            Get Directions
-                        </Button>
+                        <a href={`tel:${hospital.phone}`} className="w-full">
+                            <Button className="w-full">
+                                <Phone className="mr-2 h-4 w-4" />
+                                Call Now
+                            </Button>
+                        </a>
+                        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hospital.location)}`} target="_blank" rel="noopener noreferrer" className="w-full">
+                            <Button variant="outline" className="w-full">
+                                Get Directions
+                            </Button>
+                        </a>
                      </div>
                 </CardContent>
             </Card>
