@@ -1,3 +1,4 @@
+
 export const doctors = [
   { id: "1", name: "Dr. Anjali Rao" },
   { id: "2", name: "Dr. Vikram Singh" },
@@ -13,8 +14,8 @@ export const cases = [
 ];
 
 export const hospitals = [
-    { id: 1, name: 'City Vet Clinic', distance: '3 km', location: 'Vijayawada, Andhra Pradesh', phone: '+919502561672' },
-    { id: 2, name: 'Kadapa Animal Care', distance: '8 km', location: 'Kadapa, Andhra Pradesh', phone: '+919949511652' },
+    { id: 1, name: 'City Vet Clinic', distance: '3 km', location: 'Vijayawada, Andhra Pradesh', phone: '9502561672' },
+    { id: 2, name: 'Kadapa Animal Care', distance: '8 km', location: 'Kadapa, Andhra Pradesh', phone: '9949511652' },
     { id: 3, name: 'Nellore Pet Hospital', distance: '10 km', location: 'Nellore, Andhra Pradesh', phone: '+918612331656' },
     { id: 4, name: 'Eluru Veterinary Services', distance: '5 km', location: 'Eluru, Andhra Pradesh', phone: '+918812230232' },
     { id: 5, name: 'Guntur Livestock Clinic', distance: '12 km', location: 'Guntur, Andhra Pradesh', phone: '+918632220102' },
@@ -64,9 +65,13 @@ export const history = [
     { id: "HIST004", date: "2024-05-20", animal: "Cow", diagnosis: "Foot-and-Mouth Disease", vet: "Dr. Priya Sharma", status: "Resolved" },
 ];
 
+export const myLivestock = [
+  { id: "LIV001", name: "Bessie", species: "Cow" },
+  { id: "LIV002", name: "Billy", species: "Goat" },
+];
+
 export const vaccinationReminders = [
-  { id: "VAC001", animalId: "Cow-A1", vaccine: "FMD Vaccine", dueDate: "2024-08-15", status: "Upcoming" },
-  { id: "VAC002", animalId: "Goat-G5", vaccine: "PPR Vaccine", dueDate: "2024-07-25", status: "Due" },
-  { id: "VAC003", animalId: "Buffalo-B2", vaccine: "Blackleg Vaccine", dueDate: "2024-07-10", status: "Overdue" },
-  { id: "VAC004", animalId: "Herd-C", vaccine: "Brucellosis", dueDate: "2024-09-01", status: "Upcoming" },
+  { id: "VAC001", animalId: "Cow - Bessie", vaccine: "FMD Vaccine", dueDate: "2024-08-15", status: "Upcoming" },
+  { id: "VAC002", animalId: "Goat - Billy", vaccine: "PPR Vaccine", dueDate: "2024-07-25", status: "Due" },
+  { id: "VAC003", animalId: "Buffalo - Bubba", vaccine: "Blackleg Vaccine", dueDate: "2024-07-10", status: "Overdue" },
 ];
