@@ -26,13 +26,10 @@ export default function MapPage() {
             <Image
               src="https://picsum.photos/seed/map1/1200/400"
               alt="Map of nearby vets"
-              layout="fill"
+              fill
               objectFit="cover"
               data-ai-hint="map road"
             />
-            <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                <p className="text-white text-lg font-semibold bg-black/50 p-4 rounded-md">Map functionality coming soon</p>
-            </div>
           </div>
         </CardContent>
       </Card>
