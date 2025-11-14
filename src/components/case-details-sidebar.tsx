@@ -15,12 +15,12 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cases, doctors } from "@/lib/data";
-import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2, Utensils } from "lucide-react";
+import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2, Utensils, UserPlus } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { analyzeAnimalImage } from "@/ai/flows/animal-image-analysis";
+import { DoctorProfileDialog } from "@/components/doctor-profile-dialog";
 
 type Case = (typeof cases)[0];
 type Doctor = (typeof doctors)[0];
@@ -39,6 +39,7 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
     const [imageDataUri, setImageDataUri] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
+    const [isDoctorDialogOpen, setIsDoctorDialogOpen] = useState(false);
     
     const getStatusBadge = (status: string) => {
         switch (status) {
@@ -98,116 +99,118 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
             setIsAnalyzing(false);
         }
     };
+    
+    const handleSelectDoctor = (doctor: Doctor) => {
+        onAssignDoctor(caseData.id, doctor.name);
+        setIsDoctorDialogOpen(false);
+    };
 
     return (
-        <Card className="sticky top-6">
-            <CardHeader className="flex flex-row items-center justify-between">
-                <div className="space-y-1">
-                    <CardTitle className="text-xl">Case: {caseData.id}</CardTitle>
-                    <CardDescription>Details and Actions</CardDescription>
-                </div>
-                <Button variant="ghost" size="icon" onClick={onClose}>
-                    <X className="h-5 w-5" />
-                    <span className="sr-only">Close</span>
-                </Button>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                {/* Animal Details */}
-                <div>
-                    <h3 className="text-lg font-semibold flex items-center mb-2"><PawPrint className="mr-2 h-5 w-5 text-primary"/>Animal Details</h3>
-                    <div className="grid grid-cols-2 gap-2 text-sm">
-                        <p className="text-muted-foreground">Animal:</p><p className="font-medium">{caseData.animal}</p>
-                        <p className="text-muted-foreground">Farmer:</p><p className="font-medium">{caseData.farmer}</p>
-                        <p className="text-muted-foreground">Status:</p><div>{getStatusBadge(caseData.status)}</div>
+        <>
+            <DoctorProfileDialog
+                open={isDoctorDialogOpen}
+                onOpenChange={setIsDoctorDialogOpen}
+                doctors={doctors}
+                onSelectDoctor={handleSelectDoctor}
+            />
+            <Card className="sticky top-6">
+                <CardHeader className="flex flex-row items-center justify-between">
+                    <div className="space-y-1">
+                        <CardTitle className="text-xl">Case: {caseData.id}</CardTitle>
+                        <CardDescription>Details and Actions</CardDescription>
                     </div>
-                </div>
-                <Separator />
-
-                {/* Symptoms */}
-                <div>
-                    <h3 className="text-lg font-semibold mb-2">Symptoms Summary</h3>
-                    <p className="text-sm text-muted-foreground bg-secondary p-3 rounded-md">{caseData.symptoms}</p>
-                </div>
-                <Separator />
-                
-                {/* AI Analysis */}
-                <div className="space-y-2">
-                     <h3 className="text-lg font-semibold flex items-center mb-2"><Stethoscope className="mr-2 h-5 w-5 text-primary"/>AI Diagnosis</h3>
-                    <p className="text-sm text-muted-foreground bg-blue-50 border border-blue-200 p-3 rounded-md">{caseData.details.aiDiagnosis}</p>
-                </div>
-                
-                 <div className="space-y-2">
-                     <h3 className="text-lg font-semibold flex items-center mb-2"><Pill className="mr-2 h-5 w-5 text-primary"/>Suggested Medicines</h3>
-                    <p className="text-sm text-muted-foreground bg-green-50 border border-green-200 p-3 rounded-md">{caseData.details.suggestedMedicines}</p>
-                </div>
-
-                {caseData.details.aiFoodRecommendation && (
-                    <div className="space-y-2">
-                        <h3 className="text-lg font-semibold flex items-center mb-2"><Utensils className="mr-2 h-5 w-5 text-primary"/>AI Food Recommendation</h3>
-                        <p className="text-sm text-muted-foreground bg-orange-50 border border-orange-200 p-3 rounded-md">{caseData.details.aiFoodRecommendation}</p>
-                    </div>
-                )}
-
-                <Separator />
-
-                {/* Doctor Assignment */}
-                <div>
-                    <h3 className="text-lg font-semibold mb-2">Assign Veterinarian</h3>
-                    {caseData.assignedDoctor ? (
-                        <p className="font-medium text-primary">{caseData.assignedDoctor}</p>
-                    ) : (
-                        <Select onValueChange={(value) => onAssignDoctor(caseData.id, value)}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select a doctor" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {doctors.map((doctor) => (
-                                <SelectItem key={doctor.id} value={doctor.name} disabled={doctor.availability === 'Busy'}>
-                                    <div className="flex items-center gap-2">
-                                        <span className={`h-2 w-2 rounded-full ${doctor.availability === 'Available' ? 'bg-green-500' : 'bg-yellow-500'}`}></span>
-                                        <span>{doctor.name}</span>
-                                    </div>
-                                </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    )}
-                </div>
-                <Separator />
-                
-                {/* Doctor Notes */}
-                <div className="space-y-2">
-                    <h3 className="text-lg font-semibold flex items-center mb-2"><BookText className="mr-2 h-5 w-5 text-primary"/>Doctor Notes</h3>
-                    <Textarea placeholder="Add notes here..." defaultValue={caseData.details.doctorNotes}/>
-                </div>
-                
-                {/* Upload Photos & AI Analysis */}
-                <div className="space-y-4">
-                    <h3 className="text-lg font-semibold flex items-center mb-2"><Upload className="mr-2 h-5 w-5 text-primary"/>Analyze Additional Photos</h3>
-                    <Input type="file" ref={fileInputRef} className="text-sm" accept="image/*" onChange={handleImageChange}/>
-                    {previewImage && (
-                        <div className="mt-2 flex flex-col items-center">
-                            <Image src={previewImage} alt="Preview" width={150} height={150} className="rounded-md object-cover" />
-                        </div>
-                    )}
-                    <Button className="w-full" onClick={handleAnalyzeImage} disabled={isAnalyzing || !previewImage}>
-                        {isAnalyzing ? (
-                            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing...</>
-                        ) : (
-                            <><BrainCircuit className="mr-2 h-4 w-4" /> Analyze with AI</>
-                        )}
+                    <Button variant="ghost" size="icon" onClick={onClose}>
+                        <X className="h-5 w-5" />
+                        <span className="sr-only">Close</span>
                     </Button>
-                    {analysisResult && (
-                        <div className="mt-4 space-y-2">
-                            <h4 className="font-semibold text-primary">AI Image Analysis Results:</h4>
-                            <p className="text-sm p-3 bg-secondary rounded-md">{analysisResult}</p>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    {/* Animal Details */}
+                    <div>
+                        <h3 className="text-lg font-semibold flex items-center mb-2"><PawPrint className="mr-2 h-5 w-5 text-primary"/>Animal Details</h3>
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                            <p className="text-muted-foreground">Animal:</p><p className="font-medium">{caseData.animal}</p>
+                            <p className="text-muted-foreground">Farmer:</p><p className="font-medium">{caseData.farmer}</p>
+                            <p className="text-muted-foreground">Status:</p><div>{getStatusBadge(caseData.status)}</div>
+                        </div>
+                    </div>
+                    <Separator />
+
+                    {/* Symptoms */}
+                    <div>
+                        <h3 className="text-lg font-semibold mb-2">Symptoms Summary</h3>
+                        <p className="text-sm text-muted-foreground bg-secondary p-3 rounded-md">{caseData.symptoms}</p>
+                    </div>
+                    <Separator />
+                    
+                    {/* AI Analysis */}
+                    <div className="space-y-2">
+                        <h3 className="text-lg font-semibold flex items-center mb-2"><Stethoscope className="mr-2 h-5 w-5 text-primary"/>AI Diagnosis</h3>
+                        <p className="text-sm text-muted-foreground bg-blue-50 border border-blue-200 p-3 rounded-md">{caseData.details.aiDiagnosis}</p>
+                    </div>
+                    
+                    <div className="space-y-2">
+                        <h3 className="text-lg font-semibold flex items-center mb-2"><Pill className="mr-2 h-5 w-5 text-primary"/>Suggested Medicines</h3>
+                        <p className="text-sm text-muted-foreground bg-green-50 border border-green-200 p-3 rounded-md">{caseData.details.suggestedMedicines}</p>
+                    </div>
+
+                    {caseData.details.aiFoodRecommendation && (
+                        <div className="space-y-2">
+                            <h3 className="text-lg font-semibold flex items-center mb-2"><Utensils className="mr-2 h-5 w-5 text-primary"/>AI Food Recommendation</h3>
+                            <p className="text-sm text-muted-foreground bg-orange-50 border border-orange-200 p-3 rounded-md">{caseData.details.aiFoodRecommendation}</p>
                         </div>
                     )}
-                </div>
 
-                <Button className="w-full">Save Changes</Button>
+                    <Separator />
 
-            </CardContent>
-        </Card>
+                    {/* Doctor Assignment */}
+                    <div>
+                        <h3 className="text-lg font-semibold mb-2">Assign Veterinarian</h3>
+                        {caseData.assignedDoctor ? (
+                            <p className="font-medium text-primary">{caseData.assignedDoctor}</p>
+                        ) : (
+                            <Button onClick={() => setIsDoctorDialogOpen(true)} className="w-full">
+                                <UserPlus className="mr-2 h-4 w-4" />
+                                Find and Assign Doctor
+                            </Button>
+                        )}
+                    </div>
+                    <Separator />
+                    
+                    {/* Doctor Notes */}
+                    <div className="space-y-2">
+                        <h3 className="text-lg font-semibold flex items-center mb-2"><BookText className="mr-2 h-5 w-5 text-primary"/>Doctor Notes</h3>
+                        <Textarea placeholder="Add notes here..." defaultValue={caseData.details.doctorNotes}/>
+                    </div>
+                    
+                    {/* Upload Photos & AI Analysis */}
+                    <div className="space-y-4">
+                        <h3 className="text-lg font-semibold flex items-center mb-2"><Upload className="mr-2 h-5 w-5 text-primary"/>Analyze Additional Photos</h3>
+                        <Input type="file" ref={fileInputRef} className="text-sm" accept="image/*" onChange={handleImageChange}/>
+                        {previewImage && (
+                            <div className="mt-2 flex flex-col items-center">
+                                <Image src={previewImage} alt="Preview" width={150} height={150} className="rounded-md object-cover" />
+                            </div>
+                        )}
+                        <Button className="w-full" onClick={handleAnalyzeImage} disabled={isAnalyzing || !previewImage}>
+                            {isAnalyzing ? (
+                                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing...</>
+                            ) : (
+                                <><BrainCircuit className="mr-2 h-4 w-4" /> Analyze with AI</>
+                            )}
+                        </Button>
+                        {analysisResult && (
+                            <div className="mt-4 space-y-2">
+                                <h4 className="font-semibold text-primary">AI Image Analysis Results:</h4>
+                                <p className="text-sm p-3 bg-secondary rounded-md">{analysisResult}</p>
+                            </div>
+                        )}
+                    </div>
+
+                    <Button className="w-full">Save Changes</Button>
+
+                </CardContent>
+            </Card>
+        </>
     );
 }

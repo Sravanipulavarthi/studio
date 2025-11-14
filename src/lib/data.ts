@@ -1,9 +1,49 @@
 
 export const doctors = [
-  { id: "1", name: "Dr. Anjali Rao", availability: "Available" },
-  { id: "2", name: "Dr. Vikram Singh", availability: "Busy" },
-  { id: "3", name: "Dr. Priya Sharma", availability: "Available" },
-  { id: "4", name: "Dr. Rajesh Kumar", availability: "Available" },
+  { 
+    id: "1", 
+    name: "Dr. Anjali Rao", 
+    availability: "Available",
+    photoUrl: "https://picsum.photos/seed/doc1/100/100",
+    rating: 4.8,
+    distance: "2.5 km",
+    specialization: "General Vet, Surgery",
+    experience: "Cow, Buffalo",
+    resolvedCases: 124
+  },
+  { 
+    id: "2", 
+    name: "Dr. Vikram Singh", 
+    availability: "Busy",
+    photoUrl: "https://picsum.photos/seed/doc2/100/100",
+    rating: 4.9,
+    distance: "5.1 km",
+    specialization: "Goat & Sheep Specialist",
+    experience: "Goat, Sheep",
+    resolvedCases: 210
+  },
+  { 
+    id: "3", 
+    name: "Dr. Priya Sharma", 
+    availability: "Available",
+    photoUrl: "https://picsum.photos/seed/doc3/100/100",
+    rating: 4.7,
+    distance: "1.2 km",
+    specialization: "Nutrition, Dermatology",
+    experience: "Cow, Goat, Buffalo",
+    resolvedCases: 150
+  },
+  { 
+    id: "4", 
+    name: "Dr. Rajesh Kumar", 
+    availability: "Available",
+    photoUrl: "https://picsum.photos/seed/doc4/100/100",
+    rating: 4.6,
+    distance: "8.0 km",
+    specialization: "Reproductive Health",
+    experience: "Buffalo",
+    resolvedCases: 98
+  },
 ];
 
 export type CaseStatus = "Reported" | "Assigned" | "Accepted" | "Visited" | "Completed";
