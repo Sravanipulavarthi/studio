@@ -50,6 +50,27 @@ export const diseases = [
         symptoms: "High fever, sores in the mouth, diarrhea, pneumonia, discharge from eyes and nose.",
         treatment: "Supportive care, antibiotics for secondary bacterial infections. Highly contagious with high mortality.",
         prevention: "Vaccination is highly effective."
+    },
+    {
+        id: "dis005",
+        name: "Haemorrhagic Septicaemia (HS)",
+        symptoms: "High fever, profuse salivation, swelling in the throat and neck region, respiratory distress.",
+        treatment: "Antibiotics like penicillin or oxytetracycline if administered very early. Mortality rate is high.",
+        prevention: "Pre-monsoon vaccination is the most effective measure."
+    },
+    {
+        id: "dis006",
+        name: "Anthrax",
+        symptoms: "Sudden death is the most common sign. Other signs include high fever, staggering, and difficulty breathing. Dark, tarry blood may ooze from body openings.",
+        treatment: "Usually ineffective due to rapid progression. Penicillin can be used in early stages.",
+        prevention: "Annual vaccination in endemic areas. Do not open the carcass of an animal suspected of having Anthrax."
+    },
+    {
+        id: "dis007",
+        name: "Brucellosis",
+        symptoms: "In females, abortion or stillbirth is the most common sign. In males, inflammation of the testicles.",
+        treatment: "No practical treatment for infected animals. Culling is often recommended to control spread.",
+        prevention: "Vaccination of female calves, testing and removal of infected animals."
     }
 ];
 
