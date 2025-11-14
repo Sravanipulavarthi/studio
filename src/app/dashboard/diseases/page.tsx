@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import {
   Card,
   CardHeader,
@@ -55,6 +57,15 @@ export default function DiseasesPage() {
                     <AccordionItem value={disease.id} key={disease.id}>
                         <AccordionTrigger className="text-lg font-semibold">{disease.name}</AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2 text-base">
+                            <div className="relative h-40 w-full rounded-lg overflow-hidden mb-4">
+                                <Image 
+                                    src={disease.imageUrl}
+                                    alt={`Image of ${disease.name}`}
+                                    fill
+                                    className="object-cover"
+                                    data-ai-hint={disease.imageHint}
+                                />
+                            </div>
                             <div>
                                 <h4 className="font-bold text-primary">Symptoms:</h4>
                                 <p>{disease.symptoms}</p>

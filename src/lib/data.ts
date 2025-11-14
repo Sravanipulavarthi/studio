@@ -132,49 +132,63 @@ export const diseases = [
         name: "Foot-and-Mouth Disease (FMD)",
         symptoms: "Fever, blisters on the tongue, mouth, and feet, drooling, reluctance to move.",
         treatment: "Supportive care to prevent secondary infections. No specific cure. Vaccination is key for prevention.",
-        prevention: "Regular vaccination, quarantine of new animals, biosecurity measures."
+        prevention: "Regular vaccination, quarantine of new animals, biosecurity measures.",
+        imageUrl: "https://picsum.photos/seed/fmd/400/200",
+        imageHint: "sick cow"
     },
     {
         id: "dis002",
         name: "Blackleg",
         symptoms: "Lameness, swelling with a crackling sound on pressing the affected muscle, fever, loss of appetite.",
         treatment: "High doses of penicillin if caught early, but often fatal. Vaccination is crucial.",
-        prevention: "Vaccinate calves at 3-4 months of age."
+        prevention: "Vaccinate calves at 3-4 months of age.",
+        imageUrl: "https://picsum.photos/seed/blackleg/400/200",
+        imageHint: "lame cow"
     },
     {
         id: "dis003",
         name: "Mastitis",
         symptoms: "Inflammation of the udder, clots or flakes in milk, swollen or hard udder, fever.",
         treatment: "Antibiotics (intramammary or systemic), frequent milking, anti-inflammatory drugs.",
-        prevention: "Maintain clean and dry bedding, proper milking hygiene, post-milking teat dipping."
+        prevention: "Maintain clean and dry bedding, proper milking hygiene, post-milking teat dipping.",
+        imageUrl: "https://picsum.photos/seed/mastitis/400/200",
+        imageHint: "cow udder"
     },
     {
         id: "dis004",
         name: "Peste des Petits Ruminants (PPR)",
         symptoms: "High fever, sores in the mouth, diarrhea, pneumonia, discharge from eyes and nose.",
         treatment: "Supportive care, antibiotics for secondary bacterial infections. Highly contagious with high mortality.",
-        prevention: "Vaccination is highly effective."
+        prevention: "Vaccination is highly effective.",
+        imageUrl: "https://picsum.photos/seed/ppr/400/200",
+        imageHint: "sick goat"
     },
     {
         id: "dis005",
         name: "Haemorrhagic Septicaemia (HS)",
         symptoms: "High fever, profuse salivation, swelling in the throat and neck region, respiratory distress.",
         treatment: "Antibiotics like penicillin or oxytetracycline if administered very early. Mortality rate is high.",
-        prevention: "Pre-monsoon vaccination is the most effective measure."
+        prevention: "Pre-monsoon vaccination is the most effective measure.",
+        imageUrl: "https://picsum.photos/seed/hs/400/200",
+        imageHint: "sick buffalo"
     },
     {
         id: "dis006",
         name: "Anthrax",
         symptoms: "Sudden death is the most common sign. Other signs include high fever, staggering, and difficulty breathing. Dark, tarry blood may ooze from body openings.",
         treatment: "Usually ineffective due to rapid progression. Penicillin can be used in early stages.",
-        prevention: "Annual vaccination in endemic areas. Do not open the carcass of an animal suspected of having Anthrax."
+        prevention: "Annual vaccination in endemic areas. Do not open the carcass of an animal suspected of having Anthrax.",
+        imageUrl: "https://picsum.photos/seed/anthrax/400/200",
+        imageHint: "dead animal"
     },
     {
         id: "dis007",
         name: "Brucellosis",
         symptoms: "In females, abortion or stillbirth is the most common sign. In males, inflammation of the testicles.",
         treatment: "No practical treatment for infected animals. Culling is often recommended to control spread.",
-        prevention: "Vaccination of female calves, testing and removal of infected animals."
+        prevention: "Vaccination of female calves, testing and removal of infected animals.",
+        imageUrl: "https://picsum.photos/seed/brucellosis/400/200",
+        imageHint: "pregnant cow"
     }
 ];
 
