@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useRef } from "react";
 import {
   Card,
   CardHeader,
@@ -16,7 +17,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cases, doctors } from "@/lib/data";
-import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X } from "lucide-react";
+import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2 } from "lucide-react";
+import Image from "next/image";
+import { useToast } from "@/hooks/use-toast";
+import { analyzeAnimalImage } from "@/ai/flows/animal-image-analysis";
 
 type Case = (typeof cases)[0];
 type Doctor = (typeof doctors)[0];
@@ -29,6 +33,12 @@ interface CaseDetailsSidebarProps {
 }
 
 export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor }: CaseDetailsSidebarProps) {
+    const [isAnalyzing, setIsAnalyzing] = useState(false);
+    const [analysisResult, setAnalysisResult] = useState<string | null>(null);
+    const [previewImage, setPreviewImage] = useState<string | null>(null);
+    const [imageDataUri, setImageDataUri] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const { toast } = useToast();
     
     const getStatusBadge = (status: string) => {
         switch (status) {
@@ -40,6 +50,52 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
             return <Badge>Closed</Badge>;
             default:
             return <Badge variant="outline">{status}</Badge>;
+        }
+    };
+
+    const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+          setAnalysisResult(null);
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const dataUri = e.target?.result as string;
+            setPreviewImage(dataUri);
+            setImageDataUri(dataUri);
+          };
+          reader.readAsDataURL(file);
+        }
+    };
+
+    const handleAnalyzeImage = async () => {
+        if (!imageDataUri) {
+            toast({
+                variant: "destructive",
+                title: "No Image Selected",
+                description: "Please choose an image to analyze.",
+            });
+            return;
+        }
+
+        setIsAnalyzing(true);
+        setAnalysisResult(null);
+
+        try {
+            const response = await analyzeAnimalImage({ animalPhotoDataUri: imageDataUri });
+            setAnalysisResult(response.suggestedDiseases);
+            toast({
+                title: "Analysis Complete",
+                description: "AI has provided its suggestions.",
+            })
+        } catch (error) {
+            console.error("AI analysis failed:", error);
+            toast({
+                variant: "destructive",
+                title: "Analysis Failed",
+                description: "Could not analyze the image. Please try again.",
+            });
+        } finally {
+            setIsAnalyzing(false);
         }
     };
 
@@ -117,10 +173,28 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
                     <Textarea placeholder="Add notes here..." defaultValue={caseData.details.doctorNotes}/>
                 </div>
                 
-                 {/* Upload Photos */}
-                <div className="space-y-2">
-                    <h3 className="text-lg font-semibold flex items-center mb-2"><Upload className="mr-2 h-5 w-5 text-primary"/>Upload Additional Photos</h3>
-                    <Input type="file" className="text-sm"/>
+                {/* Upload Photos & AI Analysis */}
+                <div className="space-y-4">
+                    <h3 className="text-lg font-semibold flex items-center mb-2"><Upload className="mr-2 h-5 w-5 text-primary"/>Analyze Additional Photos</h3>
+                    <Input type="file" ref={fileInputRef} className="text-sm" accept="image/*" onChange={handleImageChange}/>
+                    {previewImage && (
+                        <div className="mt-2 flex flex-col items-center">
+                            <Image src={previewImage} alt="Preview" width={150} height={150} className="rounded-md object-cover" />
+                        </div>
+                    )}
+                    <Button className="w-full" onClick={handleAnalyzeImage} disabled={isAnalyzing || !previewImage}>
+                        {isAnalyzing ? (
+                            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing...</>
+                        ) : (
+                            <><BrainCircuit className="mr-2 h-4 w-4" /> Analyze with AI</>
+                        )}
+                    </Button>
+                    {analysisResult && (
+                        <div className="mt-4 space-y-2">
+                            <h4 className="font-semibold text-primary">AI Image Analysis Results:</h4>
+                            <p className="text-sm p-3 bg-secondary rounded-md">{analysisResult}</p>
+                        </div>
+                    )}
                 </div>
 
                 <Button className="w-full">Save Changes</Button>
@@ -129,4 +203,3 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
         </Card>
     );
 }
-
