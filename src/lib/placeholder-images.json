@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "map",
+      "description": "A placeholder map of a rural area",
+      "imageUrl": "https://images.unsplash.com/photo-1717700299591-470e043edc9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYXAlMjByb2FkfGVufDB8fHx8MTc2MzA0NjI3N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "map road"
+    },
+    {
+      "id": "cow-1",
+      "description": "A healthy cow in a field",
+      "imageUrl": "https://images.unsplash.com/photo-1715547501239-1a8495798dc7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjb3clMjBmaWVsZHxlbnwwfHx8fDE3NjMwOTIxMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cow field"
+    },
+    {
+      "id": "goat-1",
+      "description": "A goat looking at the camera",
+      "imageUrl": "https://images.unsplash.com/photo-1716560988803-745b993b31a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxnb2F0JTIwYW5pbWFsfGVufDB8fHx8MTc2MzA5OTkyOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "goat animal"
+    },
+    {
+      "id": "buffalo-1",
+      "description": "A buffalo in water",
+      "imageUrl": "https://images.unsplash.com/photo-1652732633338-f14d7a779a01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxidWZmYWxvJTIwd2F0ZXJ8ZW58MHx8fHwxNzYzMDk5OTI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "buffalo water"
+    }
+  ]
 }

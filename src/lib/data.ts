@@ -1,0 +1,62 @@
+export const doctors = [
+  { id: "1", name: "Dr. Anjali Rao" },
+  { id: "2", name: "Dr. Vikram Singh" },
+  { id: "3", name: "Dr. Priya Sharma" },
+  { id: "4", name: "Dr. Rajesh Kumar" },
+];
+
+export const cases = [
+  { id: "CASE001", animal: "Cow", farmer: "Ramesh", status: "Open", symptoms: "High fever, loss of appetite", assignedDoctor: null },
+  { id: "CASE002", animal: "Goat", farmer: "Suresh", status: "In Progress", symptoms: "Coughing and difficulty breathing", assignedDoctor: "Dr. Vikram Singh" },
+  { id: "CASE003", animal: "Buffalo", farmer: "Meena", status: "Open", symptoms: "Skin lesions and itching", assignedDoctor: null },
+  { id: "CASE004", animal: "Cow", farmer: "Lalita", status: "Closed", symptoms: "Limping and swollen joints", assignedDoctor: "Dr. Anjali Rao" },
+];
+
+export const hospitals = [
+  { id: 1, name: 'Govt. Veterinary Hospital, Vikarabad', distance: '5 km', location: 'Vikarabad, Telangana' },
+  { id: 2, name: 'Sunrise Veterinary Clinic', distance: '12 km', location: 'Tandur, Telangana' },
+  { id: 3, name: 'Paws & Hooves Care', distance: '15 km', location: 'Sadashivpet, Telangana' },
+];
+
+export const diseases = [
+    {
+        id: "dis001",
+        name: "Foot-and-Mouth Disease (FMD)",
+        symptoms: "Fever, blisters on the tongue, mouth, and feet, drooling, reluctance to move.",
+        treatment: "Supportive care to prevent secondary infections. No specific cure. Vaccination is key for prevention.",
+        prevention: "Regular vaccination, quarantine of new animals, biosecurity measures."
+    },
+    {
+        id: "dis002",
+        name: "Blackleg",
+        symptoms: "Lameness, swelling with a crackling sound on pressing the affected muscle, fever, loss of appetite.",
+        treatment: "High doses of penicillin if caught early, but often fatal. Vaccination is crucial.",
+        prevention: "Vaccinate calves at 3-4 months of age."
+    },
+    {
+        id: "dis003",
+        name: "Mastitis",
+        symptoms: "Inflammation of the udder, clots or flakes in milk, swollen or hard udder, fever.",
+        treatment: "Antibiotics (intramammary or systemic), frequent milking, anti-inflammatory drugs.",
+        prevention: "Maintain clean and dry bedding, proper milking hygiene, post-milking teat dipping."
+    },
+    {
+        id: "dis004",
+        name: "Peste des Petits Ruminants (PPR)",
+        symptoms: "High fever, sores in the mouth, diarrhea, pneumonia, discharge from eyes and nose.",
+        treatment: "Supportive care, antibiotics for secondary bacterial infections. Highly contagious with high mortality.",
+        prevention: "Vaccination is highly effective."
+    }
+];
+
+export const alerts = [
+  { id: 1, title: 'FMD Outbreak Warning', message: 'High risk of Foot-and-Mouth Disease reported in Vikarabad district. Please ensure your livestock vaccinations are up to date.', date: '2024-07-20', severity: 'high' },
+  { id: 2, title: 'Heatwave Advisory', message: 'Extreme heat expected for the next 3 days. Provide ample water and shade for your animals.', date: '2024-07-18', severity: 'medium' },
+];
+
+export const history = [
+    { id: "HIST001", date: "2024-06-15", animal: "Cow", diagnosis: "Mastitis", vet: "Dr. Anjali Rao", status: "Resolved" },
+    { id: "HIST002", date: "2024-06-10", animal: "Goat", diagnosis: "Pneumonia", vet: "Dr. Vikram Singh", status: "Resolved" },
+    { id: "HIST003", date: "2024-05-28", animal: "Buffalo", diagnosis: " indigestion", vet: "Self-treated", status: "Resolved" },
+    { id: "HIST004", date: "2024-05-20", animal: "Cow", diagnosis: "Foot-and-Mouth Disease", vet: "Dr. Priya Sharma", status: "Resolved" },
+];
