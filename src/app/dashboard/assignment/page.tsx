@@ -21,12 +21,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { doctors, cases as initialCases, CaseStatus } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
-import { PawPrint, UserCheck } from "lucide-react";
+import { PawPrint, UserCheck, PlusCircle } from "lucide-react";
 import { CaseTimeline } from "@/components/case-timeline";
 import { CaseDetailsSidebar } from "@/components/case-details-sidebar";
 import { cn } from "@/lib/utils";
 import React from 'react';
 import { getFoodRecommendation } from "@/ai/flows/food-recommendation";
+import { CreateCaseDialog } from "@/components/create-case-dialog";
 
 type Case = (typeof initialCases)[0];
 
@@ -54,6 +55,7 @@ export default function AssignmentPage() {
   const [selectedCase, setSelectedCase] = useState<Case | null>(null);
   const [statusFilter, setStatusFilter] = useState("all");
   const [animalFilter, setAnimalFilter] = useState("all");
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const updateCaseInList = (caseId: string, updates: Partial<Case>) => {
@@ -115,6 +117,28 @@ export default function AssignmentPage() {
           description: `The case is now marked as "${newStatus}".`
       })
   }
+
+  const handleCreateCase = (newCaseData: Omit<Case, 'id' | 'status' | 'assignedDoctor' | 'currentStatus' | 'timeline' | 'details'> & { symptoms: string }) => {
+    const newCase: Case = {
+        id: `CASE${String(cases.length + 1).padStart(3, '0')}`,
+        ...newCaseData,
+        status: "Open",
+        assignedDoctor: null,
+        currentStatus: "Reported",
+        timeline: ["Reported", "Assigned", "Accepted", "Visited", "Completed"],
+        details: {
+            aiDiagnosis: "Pending AI analysis.",
+            suggestedMedicines: "Pending AI analysis.",
+            doctorNotes: "",
+            aiFoodRecommendation: "",
+        },
+    };
+    setCases([newCase, ...cases]);
+    toast({
+        title: "Case Created",
+        description: `New case ${newCase.id} for ${newCase.animal} has been added.`,
+    });
+  };
   
   const filteredCases = cases.filter(c => {
       const statusMatch = statusFilter === 'all' || c.status === statusFilter;
@@ -125,16 +149,24 @@ export default function AssignmentPage() {
   const uniqueAnimals = [...new Set(initialCases.map(c => c.animal))];
 
   return (
+    <>
+    <CreateCaseDialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen} onCreateCase={handleCreateCase} />
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
       <div className={cn("lg:col-span-2 space-y-6", selectedCase ? "hidden lg:block" : "lg:col-span-3")}>
         <Card>
-            <CardHeader>
-            <CardTitle className="text-2xl font-headline">
-                Manual Doctor Assignment
-            </CardTitle>
-            <CardDescription>
-                Select a case to view details and assign a veterinarian.
-            </CardDescription>
+            <CardHeader className="flex flex-row justify-between items-center">
+                <div>
+                    <CardTitle className="text-2xl font-headline">
+                        Manual Doctor Assignment
+                    </CardTitle>
+                    <CardDescription>
+                        Select a case to view details and assign a veterinarian.
+                    </CardDescription>
+                </div>
+                <Button onClick={() => setIsCreateDialogOpen(true)}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Create New Case
+                </Button>
             </CardHeader>
             <CardContent>
                 <div className="flex flex-col sm:flex-row gap-4 mb-6">
@@ -217,5 +249,6 @@ export default function AssignmentPage() {
          )}
       </div>
     </div>
+    </>
   );
 }
