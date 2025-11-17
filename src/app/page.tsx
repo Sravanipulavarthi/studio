@@ -42,7 +42,7 @@ export default function LoginPage() {
 
 
   useEffect(() => {
-    // If we are not loading and the user is already logged in, redirect them.
+    // This effect now correctly handles redirection after the user state is confirmed.
     if (!userLoading && user) {
       router.replace('/dashboard');
     }
@@ -79,8 +79,9 @@ export default function LoginPage() {
     setResetEmail('');
   }
 
-  // The userLoading check from useUser is important here.
-  // It ensures we don't flash the login page while Firebase is still determining the auth state.
+  // The FirebaseProvider now handles the initial loading state.
+  // We only show a loader here if the useUser hook is still validating,
+  // or if a user object exists and we are about to redirect.
   if (userLoading || user) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center">

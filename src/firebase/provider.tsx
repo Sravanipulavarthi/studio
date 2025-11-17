@@ -19,7 +19,6 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [services, setServices] = useState<FirebaseContextValue | null>(null);
 
   useEffect(() => {
-    // This effect runs only once on the client-side after the component mounts.
     let app: FirebaseApp;
     if (getApps().length === 0) {
       app = initializeApp(firebaseConfig);
@@ -32,23 +31,24 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
     // onAuthStateChanged is the most reliable way to know when Firebase Auth is ready.
     // It will fire once on initial load, either with a user object or null.
+    // This is our "gate" to ensure services are ready.
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      // As soon as we get the first auth state, we know initialization is complete.
       setServices({
         firebaseApp: app,
         auth: auth,
         firestore: firestore,
       });
-      // We can unsubscribe immediately as we only need this for the initial load signal.
+      // We only need this for the initial load signal, so we unsubscribe immediately.
       unsubscribe();
     });
 
-    // The returned function from useEffect will be used for cleanup,
-    // but in this case, the inner unsubscribe handles it.
+    // Cleanup function for the effect.
+    return () => {
+      // In case the component unmounts before auth state changes, we still try to unsubscribe.
+      unsubscribe();
+    };
   }, []);
 
-  // While services are null (i.e., Firebase is initializing), show a loading screen.
-  // This prevents any child components from rendering and trying to use Firebase prematurely.
   if (!services) {
     return (
       <div className="flex h-screen w-full items-center justify-center">

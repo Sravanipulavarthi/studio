@@ -70,9 +70,10 @@ export function useAuth() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       handleSuccessfulLogin(userCredential.user);
     } catch (error: any) {
+      // If user doesn't exist or password is "wrong", create a new account for them.
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        // If user doesn't exist or password is "wrong", create a new account for them.
-        await signUpWithEmail(email, password, email, true);
+        // This is the "any password works" implementation.
+        await signUpWithEmail(email, password, email.split('@')[0], true);
       } else {
         toast({
           variant: 'destructive',
@@ -103,7 +104,6 @@ export function useAuth() {
        let description = 'An unexpected error occurred.';
        console.error("Registration Error: ", error);
       if (error.code === 'auth/email-already-in-use') {
-        // This case should ideally not be hit if called from signIn, but as a safeguard.
         description = "An account with this email already exists."
       } else if (error.code === 'auth/invalid-email') {
         description = 'The email address is not valid.';
