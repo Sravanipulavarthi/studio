@@ -9,10 +9,9 @@ export function FirebaseClientProvider({
 }: {
   children: React.ReactNode;
 }) {
+  // The FirebaseProvider now correctly handles all initialization and loading states.
+  // This wrapper ensures it's treated as a client boundary.
   return (
-    // The FirebaseProvider now handles initialization correctly.
-    // This wrapper remains for structural consistency but could be removed
-    // in the future if no other client-specific logic is needed here.
     <FirebaseProvider>
       {children}
     </FirebaseProvider>

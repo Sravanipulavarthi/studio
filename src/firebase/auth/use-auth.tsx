@@ -21,6 +21,7 @@ export function useAuth() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  // These hooks will now only be called AFTER the provider is ready.
   const auth = useFirebaseCoreAuth();
   const firestore = useFirebaseCoreFirestore();
 

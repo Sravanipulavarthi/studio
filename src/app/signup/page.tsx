@@ -37,7 +37,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export default function SignupPageClient() {
+export default function SignupPage() {
   const appAuth = useAppAuth();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();

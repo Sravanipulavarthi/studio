@@ -1,11 +1,11 @@
+
 'use client';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { FirebaseApp } from 'firebase/app';
-import { Auth, onAuthStateChanged } from 'firebase/auth';
-import { Firestore } from 'firebase/firestore';
+import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
+import { Auth, getAuth, onAuthStateChanged } from 'firebase/auth';
+import { Firestore, getFirestore } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
-// Import the initialized instances from the client-only file
-import { app, auth as appAuth, firestore as appFirestore } from './client';
+import { firebaseConfig } from './config';
 
 interface FirebaseContextValue {
   firebaseApp: FirebaseApp;
@@ -16,26 +16,40 @@ interface FirebaseContextValue {
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
 export function FirebaseProvider({ children }: { children: ReactNode }) {
-  const [loading, setLoading] = useState(true);
+  const [services, setServices] = useState<FirebaseContextValue | null>(null);
 
   useEffect(() => {
+    // This effect runs only once on the client-side after the component mounts.
+    let app: FirebaseApp;
+    if (getApps().length === 0) {
+      app = initializeApp(firebaseConfig);
+    } else {
+      app = getApp();
+    }
+    
+    const auth = getAuth(app);
+    const firestore = getFirestore(app);
+
     // onAuthStateChanged is the most reliable way to know when Firebase Auth is ready.
     // It will fire once on initial load, either with a user object or null.
-    // This check ensures we don't try to use a dummy server-side auth object.
-    if (appAuth && typeof appAuth.onAuthStateChanged === 'function') {
-      const unsubscribe = onAuthStateChanged(appAuth, (user) => {
-        setLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      // As soon as we get the first auth state, we know initialization is complete.
+      setServices({
+        firebaseApp: app,
+        auth: auth,
+        firestore: firestore,
       });
-      // Cleanup subscription on unmount
-      return () => unsubscribe();
-    } else {
-      // If we're on the server, we can immediately stop "loading".
-      setLoading(false);
-    }
+      // We can unsubscribe immediately as we only need this for the initial load signal.
+      unsubscribe();
+    });
+
+    // The returned function from useEffect will be used for cleanup,
+    // but in this case, the inner unsubscribe handles it.
   }, []);
 
-  // During SSR or initial client load, show a loading screen.
-  if (loading) {
+  // While services are null (i.e., Firebase is initializing), show a loading screen.
+  // This prevents any child components from rendering and trying to use Firebase prematurely.
+  if (!services) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -47,7 +61,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <FirebaseContext.Provider value={{ firebaseApp: app, auth: appAuth, firestore: appFirestore }}>
+    <FirebaseContext.Provider value={services}>
       {children}
     </FirebaseContext.Provider>
   );

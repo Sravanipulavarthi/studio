@@ -29,7 +29,7 @@ import { useAuth as useAppAuth } from '@/firebase/auth/use-auth';
 import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
-function LoginPageContents() {
+export default function LoginPage() {
   const appAuth = useAppAuth();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
@@ -83,15 +83,17 @@ function LoginPageContents() {
   // It ensures we don't flash the login page while Firebase is still determining the auth state.
   if (userLoading || user) {
     return (
+      <div className="flex min-h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center justify-center space-y-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
             <p className="text-muted-foreground">Connecting...</p>
         </div>
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="mx-auto max-w-sm w-full shadow-2xl">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center items-center gap-2">
@@ -197,16 +199,6 @@ function LoginPageContents() {
             </AlertDialogFooter>
         </AlertDialogContent>
      </AlertDialog>
-    </>
-  )
-}
-
-
-export default function LoginPage() {
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <LoginPageContents />
     </div>
   );
 }
