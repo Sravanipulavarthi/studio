@@ -93,16 +93,13 @@ export function useAuth() {
       
       const userRef = doc(firestoreInstance, `users/${user.uid}`);
       
-      const userData: {uid: string, email: string | null, displayName: string | null, photoURL?: string} = {
-        uid: user.uid, // This line is critical and was missing
+      // This is the critical fix: ensuring the UID is part of the document data.
+      const userData = {
+        uid: user.uid,
         email: user.email,
         displayName: displayName,
+        photoURL: user.photoURL || null,
       };
-
-      // Only add photoURL if it exists (it won't for email sign-up)
-      if (user.photoURL) {
-        userData.photoURL = user.photoURL;
-      }
 
       await setDoc(userRef, userData);
 
@@ -112,6 +109,7 @@ export function useAuth() {
       });
     } catch (error: any) {
        let description = 'An unexpected error occurred.';
+       console.error("Registration Error: ", error); // Added for debugging
       if (error.code === 'auth/email-already-in-use') {
         description = 'This email address is already in use.';
       } else {
