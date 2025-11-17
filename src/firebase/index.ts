@@ -24,32 +24,38 @@ import {
 } from 'firebase/firestore';
 
 import { firebaseConfig } from './config';
-import { FirebaseProvider, useFirebase, useFirebaseApp, useFirestore, useAuth, } from './provider';
+import { FirebaseProvider, useFirebase, useFirebaseApp, } from './provider';
 import { FirebaseClientProvider } from './client-provider';
 import { useCollection } from './firestore/use-collection';
 import { useDoc } from './firestore/use-doc';
 import { useUser } from './auth/use-user';
 
-let firebaseApp: FirebaseApp;
-let auth: Auth;
-let firestore: Firestore;
+let firebaseApp: FirebaseApp | null = null;
+let authInstance: Auth | null = null;
+let firestoreInstance: Firestore | null = null;
 
 function initializeFirebase(options: FirebaseOptions = {}) {
   if (typeof window !== 'undefined') {
     if (!getApps().length) {
-      firebaseApp = initializeApp({ ...firebaseConfig, ...options });
-      auth = getAuth(firebaseApp);
-      firestore = getFirestore(firebaseApp);
+      const app = initializeApp({ ...firebaseConfig, ...options });
+      firebaseApp = app;
+      authInstance = getAuth(app);
+      firestoreInstance = getFirestore(app);
     } else {
-      firebaseApp = getApp();
-      auth = getAuth(firebaseApp);
-      firestore = getFirestore(firebaseApp);
+      const app = getApp();
+      firebaseApp = app;
+      authInstance = getAuth(app);
+      firestoreInstance = getFirestore(app);
     }
   }
-  // This function might be called on the server, so we return undefined instances.
+  // This function might be called on the server, so we return the instances.
   // The hooks and components are designed to handle this gracefully.
-  return { firebaseApp, auth, firestore };
+  return { firebaseApp, auth: authInstance, firestore: firestoreInstance };
 }
+
+// Custom hooks that directly return the initialized instances
+const useAuth = () => authInstance;
+const useFirestore = () => firestoreInstance;
 
 export {
   initializeFirebase,
