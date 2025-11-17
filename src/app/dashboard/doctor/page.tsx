@@ -11,11 +11,12 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cases as allCases, CaseStatus } from "@/lib/data";
-import { PawPrint, CheckCircle, Clock, User, MapPin } from "lucide-react";
+import { PawPrint, CheckCircle, Clock, User } from "lucide-react";
 import { CaseDetailsSidebar } from "@/components/case-details-sidebar";
 import { doctors } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 type Case = (typeof allCases)[0];
 
@@ -28,6 +29,7 @@ export default function DoctorPortalPage() {
 
     const myCases = cases.filter(c => c.assignedDoctor === DOCTOR_NAME);
     const activeCases = myCases.filter(c => c.status === "In Progress");
+    const newAssignedCases = myCases.filter(c => c.currentStatus === "Assigned");
     const completedCases = myCases.filter(c => c.status === "Closed");
     
     const updateCaseInList = (caseId: string, updates: Partial<Case>) => {
@@ -51,6 +53,10 @@ export default function DoctorPortalPage() {
             description: `Case ${caseId} is now marked as "${newStatus}".`
         })
     }
+    
+    const handleViewCase = (caseToShow: Case) => {
+        setSelectedCase(caseToShow);
+    }
 
     return (
         <>
@@ -61,10 +67,19 @@ export default function DoctorPortalPage() {
                         <CardTitle className="text-2xl font-headline">Doctor's Dashboard</CardTitle>
                         <CardDescription>Welcome back, {DOCTOR_NAME}. Here are your assigned cases.</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid md:grid-cols-2 gap-4">
+                    <CardContent className="grid md:grid-cols-3 gap-4">
                         <Card className="bg-secondary">
                             <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium">Active Cases</CardTitle>
+                                <CardTitle className="text-sm font-medium">New Assigned Cases</CardTitle>
+                                <Clock className="h-4 w-4 text-muted-foreground" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold">{newAssignedCases.length}</div>
+                            </CardContent>
+                        </Card>
+                         <Card className="bg-secondary">
+                            <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                <CardTitle className="text-sm font-medium">In-Progress Cases</CardTitle>
                                 <Clock className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
                             <CardContent>
@@ -73,7 +88,7 @@ export default function DoctorPortalPage() {
                         </Card>
                          <Card className="bg-secondary">
                             <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium">Completed This Month</CardTitle>
+                                <CardTitle className="text-sm font-medium">Completed Cases</CardTitle>
                                 <CheckCircle className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
                             <CardContent>
@@ -84,56 +99,31 @@ export default function DoctorPortalPage() {
                 </Card>
 
                 <div className="space-y-4">
-                    <h2 className="text-xl font-semibold">Your Active Cases</h2>
-                    <div className="grid gap-6 md:grid-cols-1 xl:grid-cols-2">
-                        {activeCases.map((c) => (
-                            <Card key={c.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCase(c)}>
+                    <h2 className="text-xl font-semibold">Your Assigned Cases</h2>
+                    <div className="grid gap-6 md:grid-cols-1">
+                        {myCases.map((c) => (
+                            <Card key={c.id} className="hover:shadow-lg transition-shadow">
                                 <CardHeader>
                                     <div className="flex justify-between items-start">
                                         <CardTitle className="flex items-center gap-2 text-lg">
                                             <PawPrint className="text-primary"/>
                                             <span>{c.animal} - {c.id}</span>
                                         </CardTitle>
-                                        <Badge variant="secondary">{c.currentStatus}</Badge>
+                                        <Badge variant={c.status === 'Closed' ? 'default' : 'secondary'}>{c.status}</Badge>
                                     </div>
                                 </CardHeader>
-                                <CardContent className="space-y-2 text-sm">
-                                     <p className="text-muted-foreground line-clamp-2">{c.symptoms}</p>
+                                <CardContent className="space-y-4 text-sm">
+                                     <p className="text-muted-foreground line-clamp-2"><b>Symptoms:</b> {c.symptoms}</p>
                                      <div className="flex items-center text-muted-foreground pt-2">
                                         <User className="mr-2 h-4 w-4 flex-shrink-0" />
-                                        <span>Farmer: {c.farmer}</span>
+                                        <span><b>Farmer:</b> {c.farmer}</span>
                                     </div>
+                                    <Button onClick={() => handleViewCase(c)} className="w-full sm:w-auto">View Case</Button>
                                 </CardContent>
                             </Card>
                         ))}
                     </div>
-                     {activeCases.length === 0 && <p className="text-muted-foreground text-center py-6">You have no active cases.</p>}
-                </div>
-                
-                 <div className="space-y-4">
-                    <h2 className="text-xl font-semibold">Recently Completed</h2>
-                    <div className="grid gap-6 md:grid-cols-1 xl:grid-cols-2">
-                        {completedCases.map((c) => (
-                            <Card key={c.id} className="hover:shadow-lg transition-shadow cursor-pointer opacity-70" onClick={() => setSelectedCase(c)}>
-                                <CardHeader>
-                                    <div className="flex justify-between items-start">
-                                        <CardTitle className="flex items-center gap-2 text-lg">
-                                            <PawPrint />
-                                            <span>{c.animal} - {c.id}</span>
-                                        </CardTitle>
-                                        <Badge variant="default">Completed</Badge>
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                     <div className="flex items-center text-sm text-muted-foreground">
-                                        <User className="mr-2 h-4 w-4 flex-shrink-0" />
-                                        <span>Farmer: {c.farmer}</span>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                     {completedCases.length === 0 && <p className="text-muted-foreground text-center py-6">No cases completed yet.</p>}
+                     {myCases.length === 0 && <p className="text-muted-foreground text-center py-6">You have no assigned cases.</p>}
                 </div>
 
             </div>
