@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PawPrint, Loader2 } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/firebase/auth/use-auth';
 import { useUser } from '@/firebase';
 
@@ -25,6 +24,8 @@ function LoginPageContents() {
 
   useEffect(() => {
     if (user) {
+      // In a real app, you'd check the user's role here and redirect accordingly.
+      // For now, we'll send everyone to the main dashboard.
       router.push('/dashboard');
     }
   }, [user, router]);
@@ -43,7 +44,7 @@ function LoginPageContents() {
           </CardTitle>
         </div>
         <CardDescription>
-          Enter your credentials to access your dashboard
+          Unified Portal for Farmers and Veterinarians
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -53,7 +54,7 @@ function LoginPageContents() {
             <Input
               id="email"
               type="email"
-              placeholder="farmer@example.com"
+              placeholder="user@example.com"
               required
             />
           </div>
@@ -69,9 +70,15 @@ function LoginPageContents() {
             </div>
             <Input id="password" type="password" required />
           </div>
-          <Link href="/dashboard" className="w-full">
-            <Button className="w-full">Login</Button>
-          </Link>
+          <Button className="w-full" disabled>Login with Email</Button>
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+            </div>
+          </div>
           <Button variant="outline" className="w-full" onClick={signInWithGoogle} disabled={authLoading}>
              {authLoading ? (
                 <>
@@ -84,7 +91,7 @@ function LoginPageContents() {
           </Button>
         </div>
         <div className="mt-4 text-center text-sm">
-          Don&apos;t have an account?{" "}
+          Part of the VetConnect network?{" "}
           <Link href="#" className="underline">
             Sign up
           </Link>
@@ -98,7 +105,7 @@ function LoginPageSkeleton() {
   return (
     <div className="flex flex-col items-center justify-center space-y-4">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      <p className="text-muted-foreground">Loading...</p>
+      <p className="text-muted-foreground">Redirecting to dashboard...</p>
     </div>
   )
 }

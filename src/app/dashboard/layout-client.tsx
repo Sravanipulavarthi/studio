@@ -6,6 +6,7 @@ import { DashboardNav } from "@/components/dashboard-nav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { useUser } from "@/firebase";
 
 export default function DashboardLayoutClient({
   children,
@@ -13,6 +14,7 @@ export default function DashboardLayoutClient({
   children: React.ReactNode;
 }) {
   const [isClient, setIsClient] = useState(false)
+  const { user } = useUser();
 
   useEffect(() => {
     setIsClient(true)
@@ -21,6 +23,11 @@ export default function DashboardLayoutClient({
   if (!isClient) {
     return null;
   }
+  
+  const getInitial = (name?: string | null) => {
+    if (!name) return "U";
+    return name.charAt(0).toUpperCase();
+  };
 
   return (
     <SidebarProvider>
@@ -37,13 +44,13 @@ export default function DashboardLayoutClient({
                 className="overflow-hidden rounded-full"
               >
                 <Avatar>
-                  <AvatarImage src="https://picsum.photos/seed/avatar/40/40" alt="Avatar" />
-                  <AvatarFallback>FN</AvatarFallback>
+                  <AvatarImage src={user?.photoURL || undefined} alt="Avatar" />
+                  <AvatarFallback>{getInitial(user?.displayName)}</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>{user?.displayName || "My Account"}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Settings</DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>

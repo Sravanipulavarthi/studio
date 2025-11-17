@@ -15,6 +15,9 @@ import {
   Archive,
   ShieldCheck,
   Stethoscope,
+  LogOut,
+  User,
+  HeartPulse,
 } from "lucide-react";
 import {
   Sidebar,
@@ -24,27 +27,39 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  SidebarSeparator,
+  SidebarGroup,
+  SidebarGroupLabel,
 } from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { useUser } from "@/firebase";
 
-const navItems = [
+const farmerNavItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/dashboard/diagnosis", icon: FilePlus2, label: "New Diagnosis" },
   { href: "/dashboard/doctors", icon: Stethoscope, label: "Doctors" },
-  { href: "/dashboard/doctor", icon: Users, label: "Doctor Portal" },
   { href: "/dashboard/history", icon: History, label: "Case History" },
-  { href: "/dashboard/records", icon: Archive, label: "Records" },
-  { href: "/dashboard/assignment", icon: Users, label: "Manual Assignment" },
   { href: "/dashboard/vaccination", icon: ShieldCheck, label: "Vaccination" },
   { href: "/dashboard/map", icon: Map, label: "Nearby Vets" },
   { href: "/dashboard/diseases", icon: BookOpen, label: "Disease Info" },
-  { href: "/dashboard/alerts", icon: Bell, label: "Alerts" },
-  { href: "/dashboard/support", icon: Phone, label: "Support" },
+];
+
+const doctorNavItems = [
+    { href: "/dashboard/doctor", icon: HeartPulse, label: "Doctor Dashboard" },
+];
+
+const generalNavItems = [
+    { href: "/dashboard/alerts", icon: Bell, label: "Alerts" },
+    { href: "/dashboard/support", icon: Phone, label: "Support" },
 ];
 
 export function DashboardNav() {
   const pathname = usePathname();
+  const { user } = useUser();
+
+  const getInitial = (name?: string | null) => {
+    if (!name) return "U";
+    return name.charAt(0).toUpperCase();
+  };
 
   return (
     <Sidebar>
@@ -56,36 +71,68 @@ export function DashboardNav() {
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {navItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <Link href={item.href}>
-                <SidebarMenuButton
-                  isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
-                  tooltip={item.label}
-                >
-                  <item.icon />
-                  <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
-          ))}
+            <SidebarGroup>
+                <SidebarGroupLabel>Farmer Tools</SidebarGroupLabel>
+                 {farmerNavItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                    <Link href={item.href}>
+                        <SidebarMenuButton
+                        isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
+                        tooltip={item.label}
+                        >
+                        <item.icon />
+                        <span>{item.label}</span>
+                        </SidebarMenuButton>
+                    </Link>
+                    </SidebarMenuItem>
+                ))}
+            </SidebarGroup>
+            
+            <SidebarSeparator />
+
+            <SidebarGroup>
+                <SidebarGroupLabel>Doctor Portal</SidebarGroupLabel>
+                 {doctorNavItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                    <Link href={item.href}>
+                        <SidebarMenuButton
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                        >
+                        <item.icon />
+                        <span>{item.label}</span>
+                        </SidebarMenuButton>
+                    </Link>
+                    </SidebarMenuItem>
+                ))}
+            </SidebarGroup>
+
+            <SidebarSeparator />
+            
+            <SidebarGroup>
+                <SidebarGroupLabel>General</SidebarGroupLabel>
+                 {generalNavItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                    <Link href={item.href}>
+                        <SidebarMenuButton
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                        >
+                        <item.icon />
+                        <span>{item.label}</span>
+                        </SidebarMenuButton>
+                    </Link>
+                    </SidebarMenuItem>
+                ))}
+            </SidebarGroup>
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
-        <div className="flex items-center gap-3 p-4">
-          <Avatar>
-            <AvatarImage src="https://picsum.photos/seed/avatar/40/40" />
-            <AvatarFallback>FN</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold">Farmer Naidu</span>
-            <span className="text-xs text-muted-foreground">farmer@example.com</span>
-          </div>
-        </div>
         <Link href="/" className="p-2">
-          <Button variant="outline" className="w-full">
+          <SidebarMenuButton>
+            <LogOut />
             Logout
-          </Button>
+          </SidebarMenuButton>
         </Link>
       </SidebarFooter>
     </Sidebar>
