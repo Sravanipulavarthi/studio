@@ -15,13 +15,14 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cases, doctors } from "@/lib/data";
-import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2, Utensils, UserPlus, MessageSquare } from "lucide-react";
+import { cases, doctors, CaseStatus } from "@/lib/data";
+import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2, Utensils, UserPlus, MessageSquare, Route } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { analyzeAnimalImage } from "@/ai/flows/animal-image-analysis";
 import { DoctorProfileDialog } from "@/components/doctor-profile-dialog";
 import { CaseChat } from "@/components/case-chat";
+import { cn } from "@/lib/utils";
 
 type Case = (typeof cases)[0];
 type Doctor = (typeof doctors)[0];
@@ -31,9 +32,10 @@ interface CaseDetailsSidebarProps {
   doctors: Doctor[];
   onClose: () => void;
   onAssignDoctor: (caseId: string, doctorName: string) => void;
+  onUpdateStatus: (caseId: string, newStatus: CaseStatus) => void;
 }
 
-export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor }: CaseDetailsSidebarProps) {
+export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor, onUpdateStatus }: CaseDetailsSidebarProps) {
     const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [analysisResult, setAnalysisResult] = useState<string | null>(null);
     const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -106,6 +108,8 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
         setIsDoctorDialogOpen(false);
     };
 
+    const currentStepIndex = caseData.timeline.indexOf(caseData.currentStatus);
+
     return (
         <>
             <DoctorProfileDialog
@@ -161,6 +165,34 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
                             </div>
                             <Separator />
                         </>
+                    )}
+
+                     {/* Update Status */}
+                    {caseData.assignedDoctor && caseData.status !== "Closed" && (
+                         <>
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold flex items-center mb-2">
+                                    <Route className="mr-2 h-5 w-5 text-primary"/>
+                                    Update Case Status
+                                </h3>
+                                <p className="text-sm text-muted-foreground">Simulate the doctor's progress through the case.</p>
+                                <div className="flex flex-wrap gap-2">
+                                    {caseData.timeline.map((status, index) => (
+                                        <Button
+                                            key={status}
+                                            variant={caseData.currentStatus === status ? "default" : "outline"}
+                                            size="sm"
+                                            onClick={() => onUpdateStatus(caseData.id, status)}
+                                            disabled={index <= currentStepIndex}
+                                            className={cn(index < currentStepIndex && "border-green-500 text-green-600")}
+                                        >
+                                            {status}
+                                        </Button>
+                                    ))}
+                                </div>
+                            </div>
+                            <Separator />
+                         </>
                     )}
 
                     {/* AI Analysis */}

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { doctors, cases as initialCases } from "@/lib/data";
+import { doctors, cases as initialCases, CaseStatus } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { PawPrint, UserCheck } from "lucide-react";
 import { CaseTimeline } from "@/components/case-timeline";
@@ -56,6 +56,16 @@ export default function AssignmentPage() {
   const [animalFilter, setAnimalFilter] = useState("all");
   const { toast } = useToast();
 
+  const updateCaseInList = (caseId: string, updates: Partial<Case>) => {
+    const updatedCases = cases.map(c => c.id === caseId ? { ...c, ...updates } : c);
+    setCases(updatedCases);
+
+    if (selectedCase?.id === caseId) {
+        const updatedSelectedCase = updatedCases.find(c => c.id === caseId) || null;
+        setSelectedCase(updatedSelectedCase);
+    }
+  }
+
   const handleAssignDoctor = async (caseId: string, doctorName: string) => {
     const targetCase = cases.find(c => c.id === caseId);
     if (!targetCase) return;
@@ -74,25 +84,16 @@ export default function AssignmentPage() {
     }
 
 
-    const updatedCases = cases.map((c) =>
-      c.id === caseId
-        ? { 
-            ...c, 
-            assignedDoctor: doctorName, 
-            status: "In Progress", 
-            currentStatus: "Assigned" as const,
-            details: {
-                ...c.details,
-                aiFoodRecommendation: foodRecommendation,
-            }
-          }
-        : c
-    );
-    setCases(updatedCases);
-    if(selectedCase?.id === caseId) {
-        const updatedSelectedCase = updatedCases.find(c => c.id === caseId) || null;
-        setSelectedCase(updatedSelectedCase);
-    }
+    updateCaseInList(caseId, {
+        assignedDoctor: doctorName, 
+        status: "In Progress", 
+        currentStatus: "Assigned",
+        details: {
+            ...targetCase.details,
+            aiFoodRecommendation: foodRecommendation,
+        }
+    });
+
     toast({
       title: "Doctor Assigned!",
       description: `${doctorName} has been assigned and an AI food recommendation has been generated.`,
@@ -102,6 +103,18 @@ export default function AssignmentPage() {
         description: "Doctor will arrive in approx 40 minutes 🚑",
       });
   };
+
+  const handleUpdateStatus = (caseId: string, newStatus: CaseStatus) => {
+      const isClosed = newStatus === "Completed";
+      updateCaseInList(caseId, {
+          currentStatus: newStatus,
+          status: isClosed ? "Closed" : "In Progress",
+      });
+      toast({
+          title: "Case Status Updated",
+          description: `The case is now marked as "${newStatus}".`
+      })
+  }
   
   const filteredCases = cases.filter(c => {
       const statusMatch = statusFilter === 'all' || c.status === statusFilter;
@@ -199,6 +212,7 @@ export default function AssignmentPage() {
                 onClose={() => setSelectedCase(null)} 
                 doctors={doctors}
                 onAssignDoctor={handleAssignDoctor}
+                onUpdateStatus={handleUpdateStatus}
             />
          )}
       </div>
