@@ -14,7 +14,6 @@
 
 export {
   FirebaseProvider,
-  useFirebase,
   useFirebaseApp,
   useAuth,
   useFirestore,

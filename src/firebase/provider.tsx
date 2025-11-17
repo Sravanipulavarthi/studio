@@ -1,11 +1,11 @@
 
 'use client';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { Auth, getAuth, onAuthStateChanged } from 'firebase/auth';
-import { Firestore, getFirestore } from 'firebase/firestore';
-import { firebaseConfig } from './config';
+import { FirebaseApp } from 'firebase/app';
+import { Auth, onAuthStateChanged } from 'firebase/auth';
+import { Firestore } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
+import { firebaseApp, auth, firestore } from './client';
 
 export interface FirebaseContextValue {
   firebaseApp: FirebaseApp;
@@ -16,24 +16,12 @@ export interface FirebaseContextValue {
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
 export function FirebaseProvider({ children }: { children: ReactNode }) {
-  const [instances, setInstances] = useState<FirebaseContextValue | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // This effect runs only on the client
-    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-    const authInstance = getAuth(app);
-    const firestoreInstance = getFirestore(app);
-
-    setInstances({
-      firebaseApp: app,
-      auth: authInstance,
-      firestore: firestoreInstance,
-    });
-
-    // onAuthStateChanged is the most reliable way to know when Firebase Auth is ready.
-    // It will fire immediately with the current user state.
-    const unsubscribe = onAuthStateChanged(authInstance, user => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      // This callback fires when the initial auth state is determined.
+      // At this point, we know Firebase Auth has initialized.
       setLoading(false);
     });
 
@@ -41,40 +29,47 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  if (loading || !instances) {
+  if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-muted-foreground">Initializing Application...</p>
+          <p className="text-muted-foreground">Connecting to Services...</p>
         </div>
       </div>
     );
   }
 
-  // Once loading is false, and we have instances, it's safe to render children
+  // The context value is now stable and derived from the client-side module
   return (
-    <FirebaseContext.Provider value={instances}>
+    <FirebaseContext.Provider value={{ firebaseApp, auth, firestore }}>
       {children}
     </FirebaseContext.Provider>
   );
 }
 
-export const useFirebase = (): FirebaseContextValue | null => {
-  return useContext(FirebaseContext);
+// These hooks provide a safe way to access the initialized Firebase services
+// They will only return a value after the provider has finished loading.
+export const useFirebaseApp = (): FirebaseApp => {
+  const context = useContext(FirebaseContext);
+  if (!context) {
+    throw new Error('useFirebaseApp must be used within a FirebaseProvider');
+  }
+  return context.firebaseApp;
 };
 
-export const useFirebaseApp = (): FirebaseApp | null => {
+export const useAuth = (): Auth => {
   const context = useContext(FirebaseContext);
-  return context ? context.firebaseApp : null;
+  if (!context) {
+    throw new Error('useAuth must be used within a FirebaseProvider');
+  }
+  return context.auth;
 };
 
-export const useAuth = (): Auth | null => {
+export const useFirestore = (): Firestore => {
   const context = useContext(FirebaseContext);
-  return context ? context.auth : null;
-};
-
-export const useFirestore = (): Firestore | null => {
-  const context = useContext(FirebaseContext);
-  return context ? context.firestore : null;
+  if (!context) {
+    throw new Error('useFirestore must be used within a FirebaseProvider');
+  }
+  return context.firestore;
 };
