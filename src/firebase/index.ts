@@ -24,7 +24,7 @@ import {
 } from 'firebase/firestore';
 
 import { firebaseConfig } from './config';
-import { FirebaseProvider, useFirebase, useFirebaseApp, } from './provider';
+import { FirebaseProvider, useFirebase, useFirebaseApp, useAuth, useFirestore } from './provider';
 import { FirebaseClientProvider } from './client-provider';
 import { useCollection } from './firestore/use-collection';
 import { useDoc } from './firestore/use-doc';
@@ -48,14 +48,8 @@ function initializeFirebase(options: FirebaseOptions = {}) {
       firestoreInstance = getFirestore(app);
     }
   }
-  // This function might be called on the server, so we return the instances.
-  // The hooks and components are designed to handle this gracefully.
   return { firebaseApp, auth: authInstance, firestore: firestoreInstance };
 }
-
-// Custom hooks that directly return the initialized instances
-const useAuth = () => authInstance;
-const useFirestore = () => firestoreInstance;
 
 export {
   initializeFirebase,
