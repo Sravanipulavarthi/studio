@@ -14,12 +14,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PawPrint, Loader2 } from 'lucide-react';
-import { useAuth } from '@/firebase/auth/use-auth';
+import { useAuth as useAppAuth } from '@/firebase/auth/use-auth';
 import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 function LoginPageContents() {
-  const { signInWithGoogle, signInWithEmail, loading: authLoading } = useAuth();
+  const { signInWithGoogle, signInWithEmail, loading: authLoading } = useAppAuth();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
@@ -119,8 +119,8 @@ function LoginPageContents() {
             )}
         </Button>
         <div className="mt-4 text-center text-sm">
-          Part of the VetConnect network?{" "}
-          <Link href="#" className="underline">
+          Don't have an account?{" "}
+          <Link href="/signup" className="underline">
             Sign up
           </Link>
         </div>

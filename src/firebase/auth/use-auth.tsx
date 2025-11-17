@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { useAuth as useFirebaseAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -75,6 +75,42 @@ export function useAuth() {
     }
   }
 
+  const signUpWithEmail = async (email: string, password: string, displayName: string) => {
+    if (!auth) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Firebase authentication is not available.',
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(userCredential.user, { displayName });
+      toast({
+        title: 'Account Created!',
+        description: 'You have been successfully registered.',
+      });
+      // The onAuthStateChanged listener in useUser will redirect to dashboard
+    } catch (error: any) {
+       let description = 'An unexpected error occurred.';
+      if (error.code === 'auth/email-already-in-use') {
+        description = 'This email address is already in use.';
+      } else {
+        description = error.message;
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Registration Failed',
+        description,
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const signOut = async () => {
     if (!auth) {
       toast({
@@ -92,5 +128,5 @@ export function useAuth() {
     });
   };
 
-  return { signInWithGoogle, signInWithEmail, signOut, loading };
+  return { signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, loading };
 }
