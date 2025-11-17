@@ -9,6 +9,7 @@
  * data models and drive code generation.
  */
 'use client';
+
 import {
   FirebaseApp,
   FirebaseOptions,
@@ -26,12 +27,12 @@ import {
 import { firebaseConfig } from './config';
 import {
   FirebaseProvider,
-  FirebaseClientProvider,
   useFirebase,
   useFirebaseApp,
   useFirestore,
   useAuth,
 } from './provider';
+import { FirebaseClientProvider } from './client-provider';
 import { useCollection } from './firestore/use-collection';
 import { useDoc } from './firestore/use-doc';
 import { useUser } from './auth/use-user';
@@ -43,21 +44,24 @@ let firestore: Firestore;
 const runningInEmulator = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR;
 
 function initializeFirebase(options: FirebaseOptions = {}) {
-  if (!getApps().length) {
-    firebaseApp = initializeApp(Object.assign(firebaseConfig, options));
-    auth = getAuth(firebaseApp);
-    firestore = getFirestore(firebaseApp);
+  // Check if we are in a browser environment before initializing
+  if (typeof window !== 'undefined') {
+    if (!getApps().length) {
+      firebaseApp = initializeApp(Object.assign(firebaseConfig, options));
+      auth = getAuth(firebaseApp);
+      firestore = getFirestore(firebaseApp);
 
-    if (runningInEmulator) {
-      connectFirestoreEmulator(firestore, 'localhost', 8080);
-      connectAuthEmulator(auth, 'http://localhost:9099');
+      if (runningInEmulator) {
+        connectFirestoreEmulator(firestore, 'localhost', 8080);
+        connectAuthEmulator(auth, 'http://localhost:9099');
+      }
+    } else {
+      firebaseApp = getApp();
+      auth = getAuth(firebaseApp);
+      firestore = getFirestore(firebaseApp);
     }
-  } else {
-    firebaseApp = getApp();
-    auth = getAuth(firebaseApp);
-    firestore = getFirestore(firebaseApp);
   }
-
+  
   return { firebaseApp, auth, firestore };
 }
 
