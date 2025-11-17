@@ -16,13 +16,17 @@ import {
 import { doc, setDoc, updateDoc, type Firestore } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { useAuth as useFirebaseCoreAuth, useFirestore as useFirebaseCoreFirestore } from '@/firebase';
 
 export function useAuth() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const auth = useFirebaseCoreAuth();
+  const firestore = useFirebaseCoreFirestore();
 
-  const handleSuccessfulLogin = (user: User, firestore: Firestore) => {
+  const handleSuccessfulLogin = (user: User) => {
+    if (!firestore) return;
     const userRef = doc(firestore, `users/${user.uid}`);
     setDoc(userRef, {
         uid: user.uid,
@@ -38,12 +42,13 @@ export function useAuth() {
     router.push('/dashboard');
   }
 
-  const signInWithGoogle = async (auth: Auth, firestore: Firestore): Promise<void> => {
+  const signInWithGoogle = async (): Promise<void> => {
+    if (!auth || !firestore) return;
     setLoading(true);
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      handleSuccessfulLogin(result.user, firestore);
+      handleSuccessfulLogin(result.user);
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -55,16 +60,16 @@ export function useAuth() {
     }
   };
 
-  const signInWithEmail = async (auth: Auth, firestore: Firestore, email: string, password: string): Promise<void> => {
+  const signInWithEmail = async (email: string, password: string): Promise<void> => {
+    if (!auth || !firestore) return;
     setLoading(true);
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      handleSuccessfulLogin(userCredential.user, firestore);
+      handleSuccessfulLogin(userCredential.user);
     } catch (error: any) {
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
         // If user doesn't exist or password is "wrong", create a new account for them.
-        // This fulfills the "any email/password can login" requirement.
-        await signUpWithEmail(auth, firestore, email, password, email, true);
+        await signUpWithEmail(email, password, email, true);
       } else {
         toast({
           variant: 'destructive',
@@ -77,18 +82,19 @@ export function useAuth() {
     }
   }
 
-  const signUpWithEmail = async (authInstance: Auth, firestoreInstance: Firestore, email: string, password: string, displayName: string, isFromSignIn = false): Promise<void> => {
+  const signUpWithEmail = async (email: string, password: string, displayName: string, isFromSignIn = false): Promise<void> => {
+    if (!auth || !firestore) return;
     if(!isFromSignIn) setLoading(true);
     try {
-      if (!authInstance) {
+      if (!auth) {
           throw new Error("Authentication service is not available.");
       }
-      const userCredential = await createUserWithEmailAndPassword(authInstance, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       
       await updateProfile(user, { displayName });
       
-      handleSuccessfulLogin(user, firestoreInstance);
+      handleSuccessfulLogin(user);
 
     } catch (error: any) {
        let description = 'An unexpected error occurred.';
@@ -112,8 +118,8 @@ export function useAuth() {
     }
   }
   
-  const updateUserProfile = async (auth: Auth, firestore: Firestore, user: User, updates: { displayName?: string }) => {
-    if (!user) return;
+  const updateUserProfile = async (user: User, updates: { displayName?: string }) => {
+    if (!user || !firestore) return;
     setLoading(true);
     try {
       await updateProfile(user, updates);
@@ -136,7 +142,8 @@ export function useAuth() {
     }
   }
   
-  const sendPasswordReset = async (auth: Auth, email: string) => {
+  const sendPasswordReset = async (email: string) => {
+    if (!auth) return;
     setLoading(true);
     try {
       await sendPasswordResetEmail(auth, email);
@@ -156,7 +163,8 @@ export function useAuth() {
   };
 
 
-  const signOut = async (auth: Auth) => {
+  const signOut = async () => {
+    if (!auth) return;
     try {
       await firebaseSignOut(auth);
       // The user will be redirected via the useUser hook effect on the page

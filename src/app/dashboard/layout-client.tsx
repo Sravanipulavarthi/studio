@@ -10,8 +10,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/firebase";
 import { useAuth as useAppAuth } from "@/firebase/auth/use-auth";
-import { useAuth } from "@/firebase/index";
-
 
 export default function DashboardLayoutClient({
   children,
@@ -20,8 +18,7 @@ export default function DashboardLayoutClient({
 }) {
   const [isClient, setIsClient] = useState(false)
   const { user } = useUser();
-  const appAuth = useAppAuth();
-  const auth = useAuth();
+  const { signOut } = useAppAuth();
 
   useEffect(() => {
     setIsClient(true)
@@ -37,8 +34,7 @@ export default function DashboardLayoutClient({
   };
 
   const handleSignOut = async () => {
-    if (!auth) return;
-    await appAuth.signOut(auth);
+    await signOut();
   }
 
   return (
