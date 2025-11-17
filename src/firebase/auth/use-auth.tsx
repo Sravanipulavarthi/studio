@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { useAuth as useFirebaseAuth } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+import { useAuth as useFirebaseAuth, useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
 export function useAuth() {
   const auth = useFirebaseAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -25,7 +27,17 @@ export function useAuth() {
     setLoading(true);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      if (firestore) {
+        const user = result.user;
+        const userRef = doc(firestore, `users/${user.uid}`);
+        await setDoc(userRef, {
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName,
+            photoURL: user.photoURL,
+        }, { merge: true });
+      }
       toast({
         title: 'Success',
         description: 'You have successfully logged in.',
@@ -76,11 +88,11 @@ export function useAuth() {
   }
 
   const signUpWithEmail = async (email: string, password: string, displayName: string) => {
-    if (!auth) {
+    if (!auth || !firestore) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Firebase authentication is not available.',
+        description: 'Firebase services are not available.',
       });
       return;
     }
@@ -88,7 +100,20 @@ export function useAuth() {
     setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(userCredential.user, { displayName });
+      const user = userCredential.user;
+      
+      // 1. Update the user's profile in the Auth service
+      await updateProfile(user, { displayName });
+      
+      // 2. Create the user document in Firestore
+      const userRef = doc(firestore, `users/${user.uid}`);
+      await setDoc(userRef, {
+        uid: user.uid,
+        email: user.email,
+        displayName: displayName,
+        photoURL: user.photoURL,
+      });
+
       toast({
         title: 'Account Created!',
         description: 'You have been successfully registered.',
