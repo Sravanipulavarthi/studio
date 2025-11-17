@@ -37,8 +37,8 @@ function LoginPageContents() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('sravanipulavarthi4@gmail.com');
+  const [password, setPassword] = useState('12345678');
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
 

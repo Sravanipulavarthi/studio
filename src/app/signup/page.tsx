@@ -30,7 +30,7 @@ import {
 
 
 const formSchema = z.object({
-  displayName: z.string().min(2, "Name must be at least 2 characters."),
+  displayName: z.string().optional(),
   email: z.string().email("Please enter a valid email address."),
   password: z.string().min(6, "Password must be at least 6 characters."),
 });
@@ -65,7 +65,7 @@ export default function SignupPage() {
         console.error("Firebase not initialized");
         return;
     }
-    await appAuth.signUpWithEmail(auth, firestore, data.email, data.password, data.displayName);
+    await appAuth.signUpWithEmail(auth, firestore, data.email, data.password, data.displayName || '');
   };
   
   if (userLoading || user) {
@@ -98,7 +98,7 @@ export default function SignupPage() {
                 name="displayName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>Full Name (Optional)</FormLabel>
                     <FormControl>
                       <Input placeholder="Your Name" {...field} />
                     </FormControl>
