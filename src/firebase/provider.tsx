@@ -15,27 +15,31 @@ export interface FirebaseContextValue {
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
+let firebaseApp: FirebaseApp;
+if (!getApps().length) {
+  firebaseApp = initializeApp(firebaseConfig);
+} else {
+  firebaseApp = getApp();
+}
+
+const auth = getAuth(firebaseApp);
+const firestore = getFirestore(firebaseApp);
+
+const instances = { firebaseApp, auth, firestore };
+
 export function FirebaseProvider({ children }: { children: ReactNode }) {
-  const [instances, setInstances] = useState<FirebaseContextValue | null>(null);
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
-    // This effect runs once on the client to initialize Firebase
-    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-    const auth = getAuth(app);
-    const firestore = getFirestore(app);
-    setInstances({ firebaseApp: app, auth, firestore });
   }, []);
 
-  if (!isMounted || !instances) {
-    // Render a loading state until Firebase is initialized on the client.
-    // This prevents a hydration mismatch and ensures children only render when Firebase is ready.
+  if (!isMounted) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-muted-foreground">Connecting to Services...</p>
+          <p className="text-muted-foreground">Initializing Application...</p>
         </div>
       </div>
     );
