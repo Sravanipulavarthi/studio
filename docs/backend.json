@@ -57,6 +57,12 @@
     ]
   },
   "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/user"
+      },
+      "description": "Stores user profile information."
+    },
     "/cases/{caseId}/chat/{chatId}": {
       "schema": {
         "$ref": "#/entities/chatMessage"

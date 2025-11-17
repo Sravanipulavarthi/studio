@@ -8,9 +8,24 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Paperclip, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { ChatMessage } from "@/lib/data";
 import { useFirestore, useUser } from '@/firebase';
-import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, DocumentData, Timestamp } from 'firebase/firestore';
+
+// Define a more specific type for incoming chat messages from Firestore
+interface FirestoreChatMessage extends DocumentData {
+    sender: 'farmer' | 'doctor';
+    message: string;
+    timestamp: Timestamp | null;
+    userId: string;
+}
+
+// Define the type for chat messages displayed in the UI
+export interface ChatMessage {
+    id: string;
+    sender: 'farmer' | 'doctor';
+    message: string;
+    timestamp: string;
+}
 
 interface CaseChatProps {
     caseId: string;
@@ -35,7 +50,7 @@ export function CaseChat({ caseId, doctorName, farmerName }: CaseChatProps) {
         const unsubscribe = onSnapshot(q, (querySnapshot) => {
             const msgs: ChatMessage[] = [];
             querySnapshot.forEach((doc) => {
-                const data = doc.data();
+                const data = doc.data() as FirestoreChatMessage;
                 msgs.push({
                     id: doc.id,
                     sender: data.sender,
@@ -62,9 +77,9 @@ export function CaseChat({ caseId, doctorName, farmerName }: CaseChatProps) {
         
         const messagesCollection = collection(firestore, `cases/${caseId}/chat`);
 
-        // We'll assume the current user is the farmer for this demo.
         // A real app would have more robust role management.
-        const senderRole = 'farmer';
+        // We'll assume the current user's role based on their display name for this demo.
+        const senderRole = user.displayName === doctorName ? 'doctor' : 'farmer';
 
         await addDoc(messagesCollection, {
             sender: senderRole,
@@ -77,6 +92,7 @@ export function CaseChat({ caseId, doctorName, farmerName }: CaseChatProps) {
     };
 
     const getInitials = (name: string) => {
+        if (!name) return "U";
         return name.split(' ').map(n => n[0]).join('');
     }
 
