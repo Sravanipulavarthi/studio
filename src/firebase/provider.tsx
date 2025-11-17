@@ -1,7 +1,7 @@
 
 'use client';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { FirebaseApp, initializeApp, getApps, getApp } from 'firebase/app';
+import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { Auth, getAuth, onAuthStateChanged } from 'firebase/auth';
 import { Firestore, getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from './config';
@@ -15,23 +15,25 @@ export interface FirebaseContextValue {
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
-let firebaseApp: FirebaseApp;
-if (!getApps().length) {
-  firebaseApp = initializeApp(firebaseConfig);
-} else {
-  firebaseApp = getApp();
-}
-
-const auth = getAuth(firebaseApp);
-const firestore = getFirestore(firebaseApp);
-
 export function FirebaseProvider({ children }: { children: ReactNode }) {
+  const [instances, setInstances] = useState<FirebaseContextValue | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // We can use onAuthStateChanged as a proxy to know when Firebase is ready.
-    // This is more reliable than just assuming initialization is synchronous.
-    const unsubscribe = onAuthStateChanged(auth, user => {
+    // This effect runs only on the client
+    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    const authInstance = getAuth(app);
+    const firestoreInstance = getFirestore(app);
+
+    setInstances({
+      firebaseApp: app,
+      auth: authInstance,
+      firestore: firestoreInstance,
+    });
+
+    // onAuthStateChanged is the most reliable way to know when Firebase Auth is ready.
+    // It will fire immediately with the current user state.
+    const unsubscribe = onAuthStateChanged(authInstance, user => {
       setLoading(false);
     });
 
@@ -39,7 +41,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  if (loading) {
+  if (loading || !instances) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -50,8 +52,9 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  // Once loading is false, and we have instances, it's safe to render children
   return (
-    <FirebaseContext.Provider value={{ firebaseApp, auth, firestore }}>
+    <FirebaseContext.Provider value={instances}>
       {children}
     </FirebaseContext.Provider>
   );
