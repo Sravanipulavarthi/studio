@@ -2,15 +2,15 @@
 'use client';
 
 import { useState } from 'react';
-import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail } from 'firebase/auth';
-import { doc, setDoc, updateDoc } from 'firebase/firestore';
-import { useAuth as useFirebaseAuth, useFirestore } from '@/firebase';
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, type Auth } from 'firebase/auth';
+import { doc, setDoc, updateDoc, type Firestore } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { useAuth as useFirebaseAuth, useFirestore as useFirebaseFirestore } from '@/firebase';
 
 export function useAuth() {
   const auth = useFirebaseAuth();
-  const firestore = useFirestore();
+  const firestore = useFirebaseFirestore();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -88,33 +88,20 @@ export function useAuth() {
     }
   }
 
-  const signUpWithEmail = async (email: string, password: string, displayName: string) => {
-    if (!auth || !firestore) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Firebase services are not available.',
-      });
-      return;
-    }
-
+  const signUpWithEmail = async (authInstance: Auth, firestoreInstance: Firestore, email: string, password: string, displayName: string) => {
     setLoading(true);
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(authInstance, email, password);
       const user = userCredential.user;
       
       await updateProfile(user, { displayName });
       
-      const userRef = doc(firestore, `users/${user.uid}`);
-      const userData: {uid: string, email: string | null, displayName: string | null, photoURL?: string | null} = {
+      const userRef = doc(firestoreInstance, `users/${user.uid}`);
+      const userData: {uid: string, email: string | null, displayName: string | null} = {
         uid: user.uid,
         email: user.email,
         displayName: displayName,
       };
-
-      if (user.photoURL) {
-        userData.photoURL = user.photoURL;
-      }
 
       await setDoc(userRef, userData);
 
@@ -143,10 +130,8 @@ export function useAuth() {
     if (!auth?.currentUser || !firestore) return;
     setLoading(true);
     try {
-      // Update Firebase Auth profile
       await updateProfile(auth.currentUser, updates);
 
-      // Update Firestore user document
       const userRef = doc(firestore, `users/${auth.currentUser.uid}`);
       await updateDoc(userRef, updates);
       

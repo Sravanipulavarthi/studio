@@ -16,11 +16,9 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { PawPrint, Loader2 } from 'lucide-react';
 import { useAuth as useAppAuth } from '@/firebase/auth/use-auth';
 import { useUser, useAuth, useFirestore } from '@/firebase';
-import { useToast } from '@/hooks/use-toast';
 import {
   Form,
   FormControl,
@@ -62,6 +60,11 @@ export default function SignupPage() {
   }, [user, router]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    if (!auth || !firestore) {
+        // This case should ideally not happen if Firebase is initialized correctly
+        console.error("Firebase not initialized");
+        return;
+    }
     await appAuth.signUpWithEmail(auth, firestore, data.email, data.password, data.displayName);
   };
   
