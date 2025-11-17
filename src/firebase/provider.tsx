@@ -55,13 +55,16 @@ export const useFirebase = (): FirebaseContextValue | null => {
 };
 
 export const useFirebaseApp = (): FirebaseApp | null => {
-  return useContext(FirebaseContext)?.firebaseApp ?? null;
+  const context = useContext(FirebaseContext);
+  return context ? context.firebaseApp : null;
 };
 
 export const useAuth = (): Auth | null => {
-  return useContext(FirebaseContext)?.auth ?? null;
+  const context = useContext(FirebaseContext);
+  return context ? context.auth : null;
 };
 
 export const useFirestore = (): Firestore | null => {
-  return useContext(FirebaseContext)?.firestore ?? null;
+  const context = useContext(FirebaseContext);
+  return context ? context.firestore : null;
 };
