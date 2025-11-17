@@ -28,6 +28,21 @@
         "email"
       ]
     },
+    "case": {
+      "title": "Case",
+      "description": "Represents a single animal health case.",
+      "type": "object",
+      "properties": {
+        "animal": {"type": "string"},
+        "farmer": {"type": "string"},
+        "symptoms": {"type": "string"},
+        "status": {"type": "string", "enum": ["Open", "In Progress", "Closed", "Rejected"]},
+        "assignedDoctor": {"type": "string"},
+        "priority": {"type": "string", "enum": ["Low", "Medium", "High"]},
+        "location": {"type": "string"}
+      },
+      "required": ["animal", "farmer", "symptoms", "status"]
+    },
     "chatMessage": {
       "title": "Chat Message",
       "description": "A single message within a case discussion.",
@@ -62,6 +77,12 @@
         "$ref": "#/entities/user"
       },
       "description": "Stores user profile information."
+    },
+    "/cases/{caseId}": {
+      "schema": {
+        "$ref": "#/entities/case"
+      },
+      "description": "Stores individual case details."
     },
     "/cases/{caseId}/chat/{chatId}": {
       "schema": {

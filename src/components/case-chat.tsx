@@ -10,6 +10,7 @@ import { Paperclip, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFirestore, useUser } from '@/firebase';
 import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, DocumentData, Timestamp } from 'firebase/firestore';
+import { doctors } from '@/lib/data';
 
 // Define a more specific type for incoming chat messages from Firestore
 interface FirestoreChatMessage extends DocumentData {
@@ -25,6 +26,7 @@ export interface ChatMessage {
     sender: 'farmer' | 'doctor';
     message: string;
     timestamp: string;
+    userId: string;
 }
 
 interface CaseChatProps {
@@ -39,6 +41,11 @@ export function CaseChat({ caseId, doctorName, farmerName }: CaseChatProps) {
     const firestore = useFirestore();
     const { user } = useUser();
     const scrollAreaRef = useRef<HTMLDivElement>(null);
+    
+    // This is a simple way to determine the doctor's UID.
+    // In a real app, this would come from the user's profile data.
+    const doctor = doctors.find(d => d.name === doctorName);
+    const doctorId = doctor ? `doctor-${doctor.id}` : null; // Simulated UID for demo
 
 
     useEffect(() => {
@@ -56,6 +63,7 @@ export function CaseChat({ caseId, doctorName, farmerName }: CaseChatProps) {
                     sender: data.sender,
                     message: data.message,
                     timestamp: data.timestamp?.toDate()?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || 'sending...',
+                    userId: data.userId,
                 });
             });
             setMessages(msgs);
@@ -78,7 +86,6 @@ export function CaseChat({ caseId, doctorName, farmerName }: CaseChatProps) {
         const messagesCollection = collection(firestore, `cases/${caseId}/chat`);
 
         // A real app would have more robust role management.
-        // We'll assume the current user's role based on their display name for this demo.
         const senderRole = user.displayName === doctorName ? 'doctor' : 'farmer';
 
         await addDoc(messagesCollection, {
@@ -95,42 +102,48 @@ export function CaseChat({ caseId, doctorName, farmerName }: CaseChatProps) {
         if (!name) return "U";
         return name.split(' ').map(n => n[0]).join('');
     }
+    
+    const isDoctor = (userId: string) => {
+        // This is a mock check. In a real application, you'd have roles in the user profile.
+        const doctorUser = doctors.find(d => d.name === user?.displayName);
+        return !!doctorUser;
+    }
+
 
     return (
         <div className="flex flex-col h-full bg-secondary/50 p-4 rounded-lg border">
             <ScrollArea className="flex-grow h-64 pr-4 mb-4" ref={scrollAreaRef}>
                 <div className="space-y-4">
-                    {messages.map((msg, index) => (
-                        <div key={msg.id || index} className={cn(
+                    {messages.map((msg) => (
+                        <div key={msg.id} className={cn(
                             "flex items-end gap-2",
-                            // This is a simplified logic. A real app would compare user IDs.
-                            msg.sender === 'farmer' ? "justify-end" : "justify-start"
+                            msg.userId === user?.uid ? "justify-end" : "justify-start"
                         )}>
-                            {msg.sender === 'doctor' && (
+                            {msg.userId !== user?.uid && (
                                 <Avatar className="h-8 w-8">
                                     <AvatarFallback>{getInitials(doctorName)}</AvatarFallback>
                                 </Avatar>
                             )}
                             <div className={cn(
                                 "max-w-xs rounded-lg p-3 text-sm",
-                                msg.sender === 'farmer' ? "bg-primary text-primary-foreground" : "bg-background"
+                                msg.userId === user?.uid ? "bg-primary text-primary-foreground" : "bg-background"
                             )}>
                                 <p>{msg.message}</p>
                                 <p className={cn(
                                     "text-xs mt-1",
-                                    msg.sender === 'farmer' ? "text-primary-foreground/70" : "text-muted-foreground"
+                                    msg.userId === user?.uid ? "text-primary-foreground/70" : "text-muted-foreground"
                                 )}>{msg.timestamp}</p>
                             </div>
-                             {msg.sender === 'farmer' && (
+                             {msg.userId === user?.uid && (
                                 <Avatar className="h-8 w-8">
-                                    <AvatarFallback>{user?.displayName?.[0] || getInitials(farmerName)}</AvatarFallback>
+                                    <AvatarFallback>{user?.displayName?.[0]}</AvatarFallback>
                                 </Avatar>
                             )}
                         </div>
                     ))}
                     {messages.length === 0 && (
                         <div className="text-center text-muted-foreground pt-10">
-                            Start the conversation with the doctor.
+                            Start the conversation.
                         </div>
                     )}
                 </div>
@@ -141,7 +154,7 @@ export function CaseChat({ caseId, doctorName, farmerName }: CaseChatProps) {
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                    disabled={!firestore}
+                    disabled={!firestore || !user}
                 />
                 <Button variant="ghost" size="icon">
                     <Paperclip className="h-5 w-5" />
