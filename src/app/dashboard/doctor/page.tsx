@@ -17,7 +17,7 @@ export default function DoctorPortalPage() {
                 <CardDescription>This page is currently under construction.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p>The Doctor's Dashboard has been temporarily disabled to resolve issues with the main application. It will be restored in a future update.</p>
+                <p>The Doctor's Dashboard will be available in a future update.</p>
             </CardContent>
         </Card>
     );
