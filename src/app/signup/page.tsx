@@ -55,7 +55,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (!userLoading && user) {
-      router.push('/dashboard');
+      router.replace('/dashboard');
     }
   }, [user, userLoading, router]);
 
@@ -64,7 +64,8 @@ export default function SignupPage() {
         console.error("Firebase not initialized");
         return;
     }
-    await appAuth.signUpWithEmail(auth, firestore, data.email, data.password, data.displayName || '');
+    // The signUpWithEmail function will now handle redirection internally on success
+    await appAuth.signUpWithEmail(auth, firestore, data.email, data.password, data.displayName || '', true);
   };
   
   if (userLoading || user) {

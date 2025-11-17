@@ -44,8 +44,10 @@ function LoginPageContents() {
 
 
   useEffect(() => {
+    // If we are not loading and the user is already logged in, redirect them.
+    // This is useful if they navigate back to the login page by accident.
     if (!userLoading && user) {
-      router.push('/dashboard');
+      router.replace('/dashboard');
     }
   }, [user, userLoading, router]);
   
@@ -60,11 +62,13 @@ function LoginPageContents() {
       });
       return;
     }
+    // The signInWithEmail function will now handle redirection internally on success
     await appAuth.signInWithEmail(auth, firestore, email, password);
   };
 
   const handleGoogleLogin = async () => {
     if (!auth || !firestore) return;
+    // The signInWithGoogle function will now handle redirection internally on success
     await appAuth.signInWithGoogle(auth, firestore);
   };
   

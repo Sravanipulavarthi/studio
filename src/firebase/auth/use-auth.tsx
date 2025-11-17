@@ -22,7 +22,7 @@ export function useAuth() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const signInWithGoogle = async (auth: Auth, firestore: Firestore) => {
+  const signInWithGoogle = async (auth: Auth, firestore: Firestore): Promise<void> => {
     setLoading(true);
     const provider = new GoogleAuthProvider();
     try {
@@ -39,6 +39,7 @@ export function useAuth() {
         title: 'Success',
         description: 'You have successfully logged in.',
       });
+      router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -50,7 +51,7 @@ export function useAuth() {
     }
   };
 
-  const signInWithEmail = async (auth: Auth, firestore: Firestore, email: string, password: string) => {
+  const signInWithEmail = async (auth: Auth, firestore: Firestore, email: string, password: string): Promise<void> => {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -58,18 +59,11 @@ export function useAuth() {
         title: 'Success',
         description: 'You have successfully logged in.',
       });
+      router.push('/dashboard');
     } catch (error: any) {
-      // If user not found or wrong password, create a new user.
+      // If user not found or wrong password, try to create a new user.
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        try {
-          await signUpWithEmail(auth, firestore, email, password, email);
-        } catch (signUpError: any) {
-          toast({
-            variant: 'destructive',
-            title: 'Authentication Failed',
-            description: signUpError.message || "Could not sign in or create an account.",
-          });
-        }
+          await signUpWithEmail(auth, firestore, email, password, email, true);
       } else {
         toast({
           variant: 'destructive',
@@ -82,7 +76,7 @@ export function useAuth() {
     }
   }
 
-  const signUpWithEmail = async (authInstance: Auth, firestoreInstance: Firestore, email: string, password: string, displayName: string) => {
+  const signUpWithEmail = async (authInstance: Auth, firestoreInstance: Firestore, email: string, password: string, displayName: string, redirectOnSuccess = false): Promise<void> => {
     setLoading(true);
     try {
       if (!authInstance) {
@@ -108,23 +102,14 @@ export function useAuth() {
         title: 'Account Created!',
         description: 'You have been successfully registered.',
       });
-      // Do not redirect here, allow the useEffect in the page to handle it.
+      if (redirectOnSuccess) {
+          router.push('/dashboard');
+      }
     } catch (error: any) {
        let description = 'An unexpected error occurred.';
        console.error("Registration Error: ", error);
       if (error.code === 'auth/email-already-in-use') {
-        // This is expected if we're trying to log in with a wrong password for an existing user.
-        // We can just sign them in now.
-        try {
-            await signInWithEmailAndPassword(authInstance, email, password);
-             toast({
-                title: 'Success',
-                description: 'You have successfully logged in.',
-            });
-            return;
-        } catch(e) {
-            description = "An account with this email already exists with a different password."
-        }
+        description = "An account with this email already exists."
       } else if (error.code === 'auth/invalid-email') {
         description = 'The email address is not valid.';
       } else if (error.code === 'auth/weak-password') {
@@ -137,7 +122,6 @@ export function useAuth() {
         title: 'Registration Failed',
         description: description,
       });
-      throw new Error(description); // re-throw to be caught by signInWithEmail
     } finally {
       setLoading(false);
     }
