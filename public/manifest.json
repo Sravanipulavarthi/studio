@@ -1,0 +1,22 @@
+{
+  "name": "VetConnect Pro",
+  "short_name": "VetConnect",
+  "description": "Livestock Disease Detection and Instant Doctor Assignment System",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#ECEFF1",
+  "theme_color": "#3F51B5",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
