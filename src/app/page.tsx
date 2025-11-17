@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -10,6 +11,16 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,13 +30,16 @@ import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 function LoginPageContents() {
-  const { signInWithGoogle, signInWithEmail, loading: authLoading } = useAppAuth();
+  const { signInWithGoogle, signInWithEmail, sendPasswordReset, loading: authLoading } = useAppAuth();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+
 
   useEffect(() => {
     if (user) {
@@ -45,87 +59,130 @@ function LoginPageContents() {
     }
     await signInWithEmail(email, password);
   };
+  
+  const handlePasswordReset = async () => {
+    if (!resetEmail) {
+      toast({
+        variant: 'destructive',
+        title: 'Email Required',
+        description: 'Please enter your email address to reset your password.',
+      });
+      return;
+    }
+    await sendPasswordReset(resetEmail);
+    setIsResetDialogOpen(false);
+    setResetEmail('');
+  }
 
   if (userLoading || user) {
     return <LoginPageSkeleton />;
   }
 
   return (
-    <Card className="mx-auto max-w-sm w-full shadow-2xl">
-      <CardHeader className="space-y-1 text-center">
-        <div className="flex justify-center items-center gap-2">
-          <PawPrint className="h-8 w-8 text-primary" />
-          <CardTitle className="text-3xl font-bold font-headline">
-            VetConnect Pro
-          </CardTitle>
-        </div>
-        <CardDescription>
-          Unified Portal for Farmers and Veterinarians
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleEmailLogin}>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="user@example.com"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center">
-                <Label htmlFor="password">Password</Label>
-                <Link
-                  href="#"
-                  className="ml-auto inline-block text-sm underline"
-                >
-                  Forgot your password?
-                </Link>
+    <>
+      <Card className="mx-auto max-w-sm w-full shadow-2xl">
+        <CardHeader className="space-y-1 text-center">
+          <div className="flex justify-center items-center gap-2">
+            <PawPrint className="h-8 w-8 text-primary" />
+            <CardTitle className="text-3xl font-bold font-headline">
+              VetConnect Pro
+            </CardTitle>
+          </div>
+          <CardDescription>
+            Unified Portal for Farmers and Veterinarians
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleEmailLogin}>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="user@example.com"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
-              <Input 
-                id="password" 
-                type="password" 
-                required 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div className="space-y-2">
+                <div className="flex items-center">
+                  <Label htmlFor="password">Password</Label>
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="ml-auto inline-block text-sm underline p-0 h-auto"
+                    onClick={() => setIsResetDialogOpen(true)}
+                  >
+                    Forgot your password?
+                  </Button>
+                </div>
+                <Input 
+                  id="password" 
+                  type="password" 
+                  required 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={authLoading}>
+                {authLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login with Email"}
+              </Button>
             </div>
-            <Button type="submit" className="w-full" disabled={authLoading}>
-              {authLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login with Email"}
-            </Button>
+          </form>
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+            </div>
           </div>
-        </form>
-        <div className="relative my-4">
-          <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
+          <Button variant="outline" className="w-full" onClick={signInWithGoogle} disabled={authLoading}>
+              {authLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Please wait...
+                </>
+              ) : (
+                "Login with Google"
+              )}
+          </Button>
+          <div className="mt-4 text-center text-sm">
+            Don't have an account?{" "}
+            <Link href="/signup" className="underline">
+              Sign up
+            </Link>
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-          </div>
-        </div>
-        <Button variant="outline" className="w-full" onClick={signInWithGoogle} disabled={authLoading}>
-            {authLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Please wait...
-              </>
-            ) : (
-              "Login with Google"
-            )}
-        </Button>
-        <div className="mt-4 text-center text-sm">
-          Don't have an account?{" "}
-          <Link href="/signup" className="underline">
-            Sign up
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+      
+      <AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Reset Your Password</AlertDialogTitle>
+            <AlertDialogDescription>
+                Enter your email address below. If an account exists, we will send you a link to reset your password.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="space-y-2">
+                <Label htmlFor="reset-email">Email</Label>
+                <Input
+                    id="reset-email"
+                    type="email"
+                    placeholder="user@example.com"
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                />
+            </div>
+            <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handlePasswordReset}>Send Reset Link</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+     </AlertDialog>
+    </>
   )
 }
 

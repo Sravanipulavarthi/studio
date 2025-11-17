@@ -14,26 +14,41 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth as useAppAuth } from '@/firebase/auth/use-auth';
+import { Loader2 } from 'lucide-react';
 
 export default function ProfilePage() {
   const { user } = useUser();
-  const [isAvailable, setIsAvailable] = useState(true);
+  const { updateUserProfile, sendPasswordReset, loading: authLoading } = useAppAuth();
   const { toast } = useToast();
+
+  const [displayName, setDisplayName] = useState('');
+  
+  useEffect(() => {
+    if (user?.displayName) {
+      setDisplayName(user.displayName);
+    }
+  }, [user]);
+
 
   const getInitial = (name?: string | null) => {
     if (!name) return 'U';
     return name.charAt(0).toUpperCase();
   };
 
-  const handleSaveChanges = () => {
-    toast({
-        title: "Profile Updated",
-        description: "Your changes have been saved successfully.",
-    });
+  const handleSaveChanges = async () => {
+    if (displayName !== user?.displayName) {
+      await updateUserProfile({ displayName });
+    }
+  }
+  
+  const handlePasswordReset = async () => {
+    if (user?.email) {
+      await sendPasswordReset(user.email);
+    }
   }
 
   return (
@@ -42,7 +57,7 @@ export default function ProfilePage() {
         <CardHeader>
           <CardTitle className="text-2xl font-headline">My Profile</CardTitle>
           <CardDescription>
-            View and edit your personal information and availability.
+            View and edit your personal information.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
@@ -54,39 +69,36 @@ export default function ProfilePage() {
                 <div className="space-y-1">
                     <h2 className="text-2xl font-bold">{user?.displayName}</h2>
                     <p className="text-muted-foreground">{user?.email}</p>
-                    <Badge>Doctor</Badge>
+                    <Badge>User</Badge>
                 </div>
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                    <Label htmlFor="specialization">Specialization</Label>
-                    <Input id="specialization" defaultValue="General Vet, Surgery" />
+                    <Label htmlFor="displayName">Display Name</Label>
+                    <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" type="tel" defaultValue="+91 98765 43210" />
+                    <Label htmlFor="email">Email Address</Label>
+                    <Input id="email" type="email" value={user?.email || ''} disabled />
                 </div>
             </div>
             
-            <div className="flex items-center justify-between rounded-lg border p-4">
-                <div className="space-y-0.5">
-                    <Label htmlFor="availability-toggle" className="text-base">Availability</Label>
-                    <p className="text-sm text-muted-foreground">
-                        Set your status to available to receive new case assignments.
-                    </p>
-                </div>
-                <Switch
-                    id="availability-toggle"
-                    checked={isAvailable}
-                    onCheckedChange={setIsAvailable}
-                    aria-label="Toggle Availability"
-                />
+            <div className="flex flex-col sm:flex-row gap-4">
+                <Button onClick={handleSaveChanges} disabled={authLoading}>
+                    {authLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}
+                    Save Changes
+                </Button>
+                <Button onClick={handlePasswordReset} variant="outline" disabled={authLoading}>
+                     Reset Password by Email
+                </Button>
             </div>
 
         </CardContent>
         <CardFooter>
-            <Button onClick={handleSaveChanges}>Save Changes</Button>
+            <p className="text-sm text-muted-foreground">
+                Note: To change your email or profile picture, please use the provider you originally signed up with (e.g., Google account settings).
+            </p>
         </CardFooter>
       </Card>
     </div>

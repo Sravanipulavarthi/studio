@@ -1,8 +1,9 @@
+
 'use client';
 
 import { useState } from 'react';
-import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail } from 'firebase/auth';
+import { doc, setDoc, updateDoc } from 'firebase/firestore';
 import { useAuth as useFirebaseAuth, useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -133,6 +134,53 @@ export function useAuth() {
       setLoading(false);
     }
   }
+  
+  const updateUserProfile = async (updates: { displayName?: string }) => {
+    if (!auth?.currentUser || !firestore) return;
+    setLoading(true);
+    try {
+      // Update Firebase Auth profile
+      await updateProfile(auth.currentUser, updates);
+
+      // Update Firestore user document
+      const userRef = doc(firestore, `users/${auth.currentUser.uid}`);
+      await updateDoc(userRef, updates);
+      
+      toast({
+        title: "Profile Updated",
+        description: "Your changes have been saved successfully.",
+      });
+    } catch(error: any) {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: error.message,
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+  
+  const sendPasswordReset = async (email: string) => {
+    if (!auth) return;
+    setLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({
+        title: "Password Reset Email Sent",
+        description: "Please check your inbox for a link to reset your password.",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Operation Failed",
+        description: error.message,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   const signOut = async () => {
     if (!auth) {
@@ -151,5 +199,5 @@ export function useAuth() {
     });
   };
 
-  return { signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, loading };
+  return { signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, loading, updateUserProfile, sendPasswordReset };
 }
