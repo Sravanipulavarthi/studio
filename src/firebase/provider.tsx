@@ -17,20 +17,20 @@ const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
 export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [instances, setInstances] = useState<FirebaseContextValue | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     // This effect runs once on the client to initialize Firebase
-    if (typeof window !== 'undefined') {
-      const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-      const auth = getAuth(app);
-      const firestore = getFirestore(app);
-      setInstances({ firebaseApp: app, auth, firestore });
-    }
+    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    const auth = getAuth(app);
+    const firestore = getFirestore(app);
+    setInstances({ firebaseApp: app, auth, firestore });
   }, []);
 
-  if (!instances) {
-    // Render a loading state until Firebase is initialized.
-    // This prevents any child component from accessing null Firebase instances.
+  if (!isMounted || !instances) {
+    // Render a loading state until Firebase is initialized on the client.
+    // This prevents a hydration mismatch.
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
