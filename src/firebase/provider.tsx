@@ -15,27 +15,32 @@ export interface FirebaseContextValue {
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
-let firebaseApp: FirebaseApp;
-if (!getApps().length) {
-  firebaseApp = initializeApp(firebaseConfig);
-} else {
-  firebaseApp = getApp();
-}
-
-const auth = getAuth(firebaseApp);
-const firestore = getFirestore(firebaseApp);
-
-const instances = { firebaseApp, auth, firestore };
-
 export function FirebaseProvider({ children }: { children: ReactNode }) {
-  const [isMounted, setIsMounted] = useState(false);
+  const [instances, setInstances] = useState<FirebaseContextValue | null>(null);
 
   useEffect(() => {
-    setIsMounted(true);
+    let firebaseApp: FirebaseApp;
+    if (!getApps().length) {
+      firebaseApp = initializeApp(firebaseConfig);
+    } else {
+      firebaseApp = getApp();
+    }
+
+    const auth = getAuth(firebaseApp);
+    const firestore = getFirestore(firebaseApp);
+    
+    setInstances({ firebaseApp, auth, firestore });
   }, []);
 
-  if (!isMounted) {
-    return <>{children}</>;
+  if (!instances) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <p className="text-muted-foreground">Initializing Application...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
