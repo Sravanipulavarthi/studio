@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -16,19 +16,35 @@ import { Label } from '@/components/ui/label';
 import { PawPrint, Loader2 } from 'lucide-react';
 import { useAuth } from '@/firebase/auth/use-auth';
 import { useUser } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 function LoginPageContents() {
-  const { signInWithGoogle, loading: authLoading } = useAuth();
+  const { signInWithGoogle, signInWithEmail, loading: authLoading } = useAuth();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   useEffect(() => {
     if (user) {
-      // In a real app, you'd check the user's role here and redirect accordingly.
-      // For now, we'll send everyone to the main dashboard.
       router.push('/dashboard');
     }
   }, [user, router]);
+  
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Information',
+        description: 'Please enter both email and password.',
+      });
+      return;
+    }
+    await signInWithEmail(email, password);
+  };
 
   if (userLoading || user) {
     return <LoginPageSkeleton />;
@@ -48,48 +64,60 @@ function LoginPageContents() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="user@example.com"
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center">
-              <Label htmlFor="password">Password</Label>
-              <Link
-                href="#"
-                className="ml-auto inline-block text-sm underline"
-              >
-                Forgot your password?
-              </Link>
+        <form onSubmit={handleEmailLogin}>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="user@example.com"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
-            <Input id="password" type="password" required />
-          </div>
-          <Button className="w-full" disabled>Login with Email</Button>
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
+            <div className="space-y-2">
+              <div className="flex items-center">
+                <Label htmlFor="password">Password</Label>
+                <Link
+                  href="#"
+                  className="ml-auto inline-block text-sm underline"
+                >
+                  Forgot your password?
+                </Link>
+              </div>
+              <Input 
+                id="password" 
+                type="password" 
+                required 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-            </div>
+            <Button type="submit" className="w-full" disabled={authLoading}>
+              {authLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login with Email"}
+            </Button>
           </div>
-          <Button variant="outline" className="w-full" onClick={signInWithGoogle} disabled={authLoading}>
-             {authLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Please wait...
-                </>
-              ) : (
-                "Login with Google"
-              )}
-          </Button>
+        </form>
+        <div className="relative my-4">
+          <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+          </div>
         </div>
+        <Button variant="outline" className="w-full" onClick={signInWithGoogle} disabled={authLoading}>
+            {authLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Please wait...
+              </>
+            ) : (
+              "Login with Google"
+            )}
+        </Button>
         <div className="mt-4 text-center text-sm">
           Part of the VetConnect network?{" "}
           <Link href="#" className="underline">

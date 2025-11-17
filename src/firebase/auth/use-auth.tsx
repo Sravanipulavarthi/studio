@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { GoogleAuthProvider, signInWithPopup, signOut as firebaseSignOut } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut } from 'firebase/auth';
 import { useAuth as useFirebaseAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -41,6 +41,40 @@ export function useAuth() {
     }
   };
 
+  const signInWithEmail = async (email: string, password: string) => {
+    if (!auth) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Firebase authentication is not available.',
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({
+        title: 'Success',
+        description: 'You have successfully logged in.',
+      });
+    } catch (error: any) {
+      let description = 'An unexpected error occurred.';
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        description = 'Invalid email or password. Please try again.';
+      } else {
+        description = error.message;
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Failed',
+        description,
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const signOut = async () => {
     if (!auth) {
       toast({
@@ -58,5 +92,5 @@ export function useAuth() {
     });
   };
 
-  return { signInWithGoogle, signOut, loading };
+  return { signInWithGoogle, signInWithEmail, signOut, loading };
 }
