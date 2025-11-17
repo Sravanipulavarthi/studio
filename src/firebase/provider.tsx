@@ -15,24 +15,31 @@ export interface FirebaseContextValue {
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
+let firebaseApp: FirebaseApp;
+if (!getApps().length) {
+  firebaseApp = initializeApp(firebaseConfig);
+} else {
+  firebaseApp = getApp();
+}
+
+const auth = getAuth(firebaseApp);
+const firestore = getFirestore(firebaseApp);
+
 export function FirebaseProvider({ children }: { children: ReactNode }) {
-  const [instances, setInstances] = useState<FirebaseContextValue | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let firebaseApp: FirebaseApp;
-    if (!getApps().length) {
-      firebaseApp = initializeApp(firebaseConfig);
-    } else {
-      firebaseApp = getApp();
-    }
+    // We can use onAuthStateChanged as a proxy to know when Firebase is ready.
+    // This is more reliable than just assuming initialization is synchronous.
+    const unsubscribe = onAuthStateChanged(auth, user => {
+      setLoading(false);
+    });
 
-    const auth = getAuth(firebaseApp);
-    const firestore = getFirestore(firebaseApp);
-    
-    setInstances({ firebaseApp, auth, firestore });
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
   }, []);
 
-  if (!instances) {
+  if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -44,7 +51,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <FirebaseContext.Provider value={instances}>
+    <FirebaseContext.Provider value={{ firebaseApp, auth, firestore }}>
       {children}
     </FirebaseContext.Provider>
   );
