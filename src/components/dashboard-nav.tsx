@@ -33,10 +33,9 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
 } from "@/components/ui/sidebar";
-import { useUser } from "@/firebase";
 
 const farmerNavItems = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/dashboard/diagnosis", icon: FilePlus2, label: "New Diagnosis" },
   { href: "/dashboard/doctors", icon: Stethoscope, label: "Doctors" },
   { href: "/dashboard/history", icon: History, label: "Case History" },
@@ -53,12 +52,6 @@ const generalNavItems = [
 
 export function DashboardNav() {
   const pathname = usePathname();
-  const { user } = useUser();
-
-  const getInitial = (name?: string | null) => {
-    if (!name) return "U";
-    return name.charAt(0).toUpperCase();
-  };
 
   return (
     <Sidebar>
@@ -76,7 +69,7 @@ export function DashboardNav() {
                     <SidebarMenuItem key={item.href}>
                     <Link href={item.href}>
                         <SidebarMenuButton
-                        isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
+                        isActive={pathname === item.href}
                         tooltip={item.label}
                         >
                         <item.icon />

@@ -5,11 +5,9 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardNav } from "@/components/dashboard-nav";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { useUser } from "@/firebase";
-import { useAuth as useAppAuth } from "@/firebase/auth/use-auth";
 
 export default function DashboardLayoutClient({
   children,
@@ -17,8 +15,6 @@ export default function DashboardLayoutClient({
   children: React.ReactNode;
 }) {
   const [isClient, setIsClient] = useState(false)
-  const { user } = useUser();
-  const { signOut } = useAppAuth();
 
   useEffect(() => {
     setIsClient(true)
@@ -29,13 +25,10 @@ export default function DashboardLayoutClient({
   }
   
   const getInitial = (name?: string | null) => {
-    if (!name) return "U";
+    if (!name) return "F";
     return name.charAt(0).toUpperCase();
   };
 
-  const handleSignOut = async () => {
-    await signOut();
-  }
 
   return (
     <SidebarProvider>
@@ -52,13 +45,12 @@ export default function DashboardLayoutClient({
                 className="overflow-hidden rounded-full"
               >
                 <Avatar>
-                  <AvatarImage src={user?.photoURL || undefined} alt="Avatar" />
-                  <AvatarFallback>{getInitial(user?.displayName)}</AvatarFallback>
+                  <AvatarFallback>{getInitial("Farmer")}</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{user?.displayName || "My Account"}</DropdownMenuLabel>
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <Link href="/dashboard/profile">
                 <DropdownMenuItem>
@@ -67,7 +59,7 @@ export default function DashboardLayoutClient({
               </Link>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleSignOut}>Logout</DropdownMenuItem>
+              <DropdownMenuItem>Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>

@@ -3,6 +3,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase";
+import DashboardLayoutClient from "./dashboard/layout-client";
 
 export const metadata: Metadata = {
   title: "VetConnect Pro",
@@ -36,7 +37,9 @@ export default function RootLayout({
         )}
       >
         <FirebaseClientProvider>
-          {children}
+          <DashboardLayoutClient>
+            {children}
+          </DashboardLayoutClient>
         </FirebaseClientProvider>
         <Toaster />
       </body>
