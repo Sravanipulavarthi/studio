@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -44,10 +45,6 @@ const farmerNavItems = [
   { href: "/dashboard/diseases", icon: BookOpen, label: "Disease Info" },
 ];
 
-const doctorNavItems = [
-    { href: "/dashboard/doctor", icon: HeartPulse, label: "Doctor Dashboard" },
-];
-
 const generalNavItems = [
     { href: "/dashboard/alerts", icon: Bell, label: "Alerts" },
     { href: "/dashboard/profile", icon: Settings, label: "Profile Settings" },
@@ -90,25 +87,6 @@ export function DashboardNav() {
                 ))}
             </SidebarGroup>
             
-            <SidebarSeparator />
-
-            <SidebarGroup>
-                <SidebarGroupLabel>Doctor Portal</SidebarGroupLabel>
-                 {doctorNavItems.map((item) => (
-                    <SidebarMenuItem key={item.href}>
-                    <Link href={item.href}>
-                        <SidebarMenuButton
-                        isActive={pathname.startsWith(item.href)}
-                        tooltip={item.label}
-                        >
-                        <item.icon />
-                        <span>{item.label}</span>
-                        </SidebarMenuButton>
-                    </Link>
-                    </SidebarMenuItem>
-                ))}
-            </SidebarGroup>
-
             <SidebarSeparator />
             
             <SidebarGroup>
