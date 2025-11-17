@@ -154,7 +154,7 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
                                     <Badge variant="outline" className="ml-2">Premium</Badge>
                                 </h3>
                                 <CaseChat 
-                                    chatHistory={caseData.details.chatHistory}
+                                    caseId={caseData.id}
                                     doctorName={caseData.assignedDoctor}
                                     farmerName={caseData.farmer}
                                 />

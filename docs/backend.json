@@ -27,11 +27,41 @@
         "uid",
         "email"
       ]
+    },
+    "chatMessage": {
+      "title": "Chat Message",
+      "description": "A single message within a case discussion.",
+      "type": "object",
+      "properties": {
+        "sender": {
+          "type": "string",
+          "enum": ["farmer", "doctor"]
+        },
+        "message": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "userId": {
+          "type": "string"
+        }
+      },
+      "required": ["sender", "message", "timestamp", "userId"]
     }
   },
   "auth": {
     "providers": [
       "google.com"
     ]
+  },
+  "firestore": {
+    "/cases/{caseId}/chat/{chatId}": {
+      "schema": {
+        "$ref": "#/entities/chatMessage"
+      },
+      "description": "Stores all chat messages for a specific case."
+    }
   }
 }

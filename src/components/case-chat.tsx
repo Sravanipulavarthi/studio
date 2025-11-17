@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -9,29 +9,71 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Paperclip, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ChatMessage } from "@/lib/data";
+import { useFirestore, useUser } from '@/firebase';
+import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from 'firebase/firestore';
 
 interface CaseChatProps {
-    chatHistory: ChatMessage[];
+    caseId: string;
     doctorName: string;
     farmerName: string;
 }
 
-export function CaseChat({ chatHistory, doctorName, farmerName }: CaseChatProps) {
-    const [messages, setMessages] = useState<ChatMessage[]>(chatHistory);
+export function CaseChat({ caseId, doctorName, farmerName }: CaseChatProps) {
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [newMessage, setNewMessage] = useState('');
+    const firestore = useFirestore();
+    const { user } = useUser();
+    const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-    const handleSendMessage = () => {
-        if (newMessage.trim() === '') return;
+
+    useEffect(() => {
+        if (!firestore || !caseId) return;
+
+        const messagesCollection = collection(firestore, `cases/${caseId}/chat`);
+        const q = query(messagesCollection, orderBy("timestamp", "asc"));
+
+        const unsubscribe = onSnapshot(q, (querySnapshot) => {
+            const msgs: ChatMessage[] = [];
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                msgs.push({
+                    id: doc.id,
+                    sender: data.sender,
+                    message: data.message,
+                    timestamp: data.timestamp?.toDate()?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || 'sending...',
+                });
+            });
+            setMessages(msgs);
+        });
+
+        return () => unsubscribe();
+    }, [firestore, caseId]);
+    
+    useEffect(() => {
+        // Scroll to bottom when messages change
+        if (scrollAreaRef.current) {
+            scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight, behavior: 'smooth' });
+        }
+    }, [messages]);
+
+
+    const handleSendMessage = async () => {
+        if (newMessage.trim() === '' || !firestore || !user) return;
         
-        const message: ChatMessage = {
-            sender: 'farmer', // Assuming the current user is the farmer
+        const messagesCollection = collection(firestore, `cases/${caseId}/chat`);
+
+        // We'll assume the current user is the farmer for this demo.
+        // A real app would have more robust role management.
+        const senderRole = 'farmer';
+
+        await addDoc(messagesCollection, {
+            sender: senderRole,
             message: newMessage,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        };
+            timestamp: serverTimestamp(),
+            userId: user.uid,
+        });
         
-        setMessages([...messages, message]);
         setNewMessage('');
-        // Here you would typically send the message to your backend
     };
 
     const getInitials = (name: string) => {
@@ -40,11 +82,12 @@ export function CaseChat({ chatHistory, doctorName, farmerName }: CaseChatProps)
 
     return (
         <div className="flex flex-col h-full bg-secondary/50 p-4 rounded-lg border">
-            <ScrollArea className="flex-grow h-64 pr-4 mb-4">
+            <ScrollArea className="flex-grow h-64 pr-4 mb-4" ref={scrollAreaRef}>
                 <div className="space-y-4">
                     {messages.map((msg, index) => (
-                        <div key={index} className={cn(
+                        <div key={msg.id || index} className={cn(
                             "flex items-end gap-2",
+                            // This is a simplified logic. A real app would compare user IDs.
                             msg.sender === 'farmer' ? "justify-end" : "justify-start"
                         )}>
                             {msg.sender === 'doctor' && (
@@ -64,7 +107,7 @@ export function CaseChat({ chatHistory, doctorName, farmerName }: CaseChatProps)
                             </div>
                              {msg.sender === 'farmer' && (
                                 <Avatar className="h-8 w-8">
-                                    <AvatarFallback>{getInitials(farmerName)}</AvatarFallback>
+                                    <AvatarFallback>{user?.displayName?.[0] || getInitials(farmerName)}</AvatarFallback>
                                 </Avatar>
                             )}
                         </div>
@@ -82,12 +125,13 @@ export function CaseChat({ chatHistory, doctorName, farmerName }: CaseChatProps)
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                    disabled={!firestore}
                 />
                 <Button variant="ghost" size="icon">
                     <Paperclip className="h-5 w-5" />
                     <span className="sr-only">Attach image</span>
                 </Button>
-                <Button size="icon" onClick={handleSendMessage}>
+                <Button size="icon" onClick={handleSendMessage} disabled={!firestore || !newMessage}>
                     <Send className="h-5 w-5" />
                     <span className="sr-only">Send</span>
                 </Button>
