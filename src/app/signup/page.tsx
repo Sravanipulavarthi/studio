@@ -65,7 +65,7 @@ export default function SignupPage() {
         return;
     }
     // The signUpWithEmail function will now handle redirection internally on success
-    await appAuth.signUpWithEmail(auth, firestore, data.email, data.password, data.displayName || '', true);
+    await appAuth.signUpWithEmail(auth, firestore, data.email, data.password, data.displayName || '');
   };
   
   if (userLoading || user) {
@@ -148,3 +148,4 @@ export default function SignupPage() {
     </div>
   );
 }
+

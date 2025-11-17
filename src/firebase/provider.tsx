@@ -77,3 +77,4 @@ export const useFirestore = (): Firestore => {
   }
   return context.firestore;
 };
+

@@ -63,7 +63,7 @@ export function useAuth() {
     } catch (error: any) {
       // If user not found or wrong password, try to create a new user.
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-          await signUpWithEmail(auth, firestore, email, password, email, true);
+          await signUpWithEmail(auth, firestore, email, password, email);
       } else {
         toast({
           variant: 'destructive',
@@ -76,7 +76,7 @@ export function useAuth() {
     }
   }
 
-  const signUpWithEmail = async (authInstance: Auth, firestoreInstance: Firestore, email: string, password: string, displayName: string, redirectOnSuccess = false): Promise<void> => {
+  const signUpWithEmail = async (authInstance: Auth, firestoreInstance: Firestore, email: string, password: string, displayName: string): Promise<void> => {
     setLoading(true);
     try {
       if (!authInstance) {
@@ -102,9 +102,7 @@ export function useAuth() {
         title: 'Account Created!',
         description: 'You have been successfully registered.',
       });
-      if (redirectOnSuccess) {
-          router.push('/dashboard');
-      }
+      router.push('/dashboard');
     } catch (error: any) {
        let description = 'An unexpected error occurred.';
        console.error("Registration Error: ", error);
