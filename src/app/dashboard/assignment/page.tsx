@@ -97,6 +97,10 @@ export default function AssignmentPage() {
       title: "Doctor Assigned!",
       description: `${doctorName} has been assigned and an AI food recommendation has been generated.`,
     });
+    toast({
+        title: "Doctor ETA",
+        description: "Doctor will arrive in approx 40 minutes 🚑",
+      });
   };
   
   const filteredCases = cases.filter(c => {
