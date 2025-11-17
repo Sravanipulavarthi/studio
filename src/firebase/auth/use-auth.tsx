@@ -106,12 +106,17 @@ export function useAuth() {
       await updateProfile(user, { displayName });
       
       const userRef = doc(firestore, `users/${user.uid}`);
-      await setDoc(userRef, {
+      const userData: {uid: string, email: string | null, displayName: string | null, photoURL?: string | null} = {
         uid: user.uid,
         email: user.email,
         displayName: displayName,
-        photoURL: user.photoURL,
-      });
+      };
+
+      if (user.photoURL) {
+        userData.photoURL = user.photoURL;
+      }
+
+      await setDoc(userRef, userData);
 
       toast({
         title: 'Account Created!',
