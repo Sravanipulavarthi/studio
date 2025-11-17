@@ -51,6 +51,13 @@ export type CaseStatus = "Reported" | "Assigned" | "Accepted" | "Visited" | "Com
 
 const caseTimelineSteps: CaseStatus[] = ["Reported", "Assigned", "Accepted", "Visited", "Completed"];
 
+export type ChatMessage = {
+    sender: 'farmer' | 'doctor';
+    message: string;
+    timestamp: string;
+    imageUrl?: string;
+};
+
 export const cases = [
   { 
     id: "CASE001", 
@@ -65,7 +72,8 @@ export const cases = [
         aiDiagnosis: "Suspected Foot-and-Mouth Disease (FMD) based on symptoms.",
         suggestedMedicines: "Supportive care. Isolate the animal. Consult a vet immediately for confirmation. Anti-inflammatory drugs may be needed.",
         doctorNotes: "Initial report from farmer. Awaiting vet assignment.",
-        aiFoodRecommendation: ""
+        aiFoodRecommendation: "",
+        chatHistory: [] as ChatMessage[],
     } 
   },
   { 
@@ -81,7 +89,12 @@ export const cases = [
         aiDiagnosis: "Indicative of Peste des Petits Ruminants (PPR) or severe pneumonia.",
         suggestedMedicines: "Antibiotics for secondary infections. Keep the animal warm and hydrated. Veterinary intervention is critical.",
         doctorNotes: "Dr. Singh has been assigned. Awaiting his acceptance of the case.",
-        aiFoodRecommendation: "Offer soft, palatable, and easily digestible green fodder. Ensure constant access to clean water, possibly with electrolytes."
+        aiFoodRecommendation: "Offer soft, palatable, and easily digestible green fodder. Ensure constant access to clean water, possibly with electrolytes.",
+        chatHistory: [
+            { sender: 'doctor', message: 'Hello Suresh, I have accepted the case. I am on my way, ETA 30 mins.', timestamp: '10:30 AM' },
+            { sender: 'farmer', message: 'Thank you, doctor. The goat seems to be getting weaker.', timestamp: '10:32 AM' },
+            { sender: 'doctor', message: 'Keep it warm and try to offer some water. I will be there shortly.', timestamp: '10:33 AM' },
+        ] as ChatMessage[],
     } 
   },
   { 
@@ -97,7 +110,8 @@ export const cases = [
         aiDiagnosis: "Possible mange (parasitic infection) or a fungal skin disease.",
         suggestedMedicines: "Antiparasitic washes or injections. A skin scraping analysis by a vet is recommended for accurate diagnosis.",
         doctorNotes: "New case reported. Ready for doctor assignment.",
-        aiFoodRecommendation: ""
+        aiFoodRecommendation: "",
+        chatHistory: [] as ChatMessage[],
     }
   },
   { 
@@ -113,7 +127,11 @@ export const cases = [
         aiDiagnosis: "Bacterial joint infection.",
         suggestedMedicines: "Course of broad-spectrum antibiotics was completed.",
         doctorNotes: "Case successfully resolved by Dr. Rao. The cow has fully recovered. Follow-up in 2 weeks advised.",
-        aiFoodRecommendation: "Return to normal high-quality fodder. Supplement with mineral mixture to support bone and joint health."
+        aiFoodRecommendation: "Return to normal high-quality fodder. Supplement with mineral mixture to support bone and joint health.",
+        chatHistory: [
+            { sender: 'farmer', message: 'Doctor, the swelling has gone down significantly.', timestamp: 'Yesterday' },
+            { sender: 'doctor', message: 'Excellent. Continue the course of medicine for 2 more days and then we can stop.', timestamp: 'Yesterday' },
+        ] as ChatMessage[],
     }
   },
 ];

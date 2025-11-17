@@ -16,11 +16,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cases, doctors } from "@/lib/data";
-import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2, Utensils, UserPlus } from "lucide-react";
+import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2, Utensils, UserPlus, MessageSquare } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { analyzeAnimalImage } from "@/ai/flows/animal-image-analysis";
 import { DoctorProfileDialog } from "@/components/doctor-profile-dialog";
+import { CaseChat } from "@/components/case-chat";
 
 type Case = (typeof cases)[0];
 type Doctor = (typeof doctors)[0];
@@ -143,6 +144,25 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor 
                     </div>
                     <Separator />
                     
+                    {/* Case Discussion */}
+                    {caseData.assignedDoctor && (
+                        <>
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold flex items-center mb-2">
+                                    <MessageSquare className="mr-2 h-5 w-5 text-primary"/>
+                                    Case Discussion
+                                    <Badge variant="outline" className="ml-2">Premium</Badge>
+                                </h3>
+                                <CaseChat 
+                                    chatHistory={caseData.details.chatHistory}
+                                    doctorName={caseData.assignedDoctor}
+                                    farmerName={caseData.farmer}
+                                />
+                            </div>
+                            <Separator />
+                        </>
+                    )}
+
                     {/* AI Analysis */}
                     <div className="space-y-2">
                         <h3 className="text-lg font-semibold flex items-center mb-2"><Stethoscope className="mr-2 h-5 w-5 text-primary"/>AI Diagnosis</h3>
