@@ -27,9 +27,11 @@ if (typeof window !== 'undefined' && getApps().length === 0) {
   // On the server, we need to provide placeholder/dummy objects
   // so that the app doesn't crash during server-side rendering.
   // These will be replaced by the real client-side instances upon hydration.
+  // This is a temporary state and should not be used for any actual Firebase operations.
   app = {} as FirebaseApp;
   auth = {} as Auth;
   firestore = {} as Firestore;
 }
+
 
 export { app, auth, firestore };
