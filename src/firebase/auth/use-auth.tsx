@@ -115,8 +115,16 @@ export function useAuth() {
       if (error.code === 'auth/email-already-in-use') {
         // This is expected if we're trying to log in with a wrong password for an existing user.
         // We can just sign them in now.
-        await signInWithEmailAndPassword(authInstance, email, password);
-        return;
+        try {
+            await signInWithEmailAndPassword(authInstance, email, password);
+             toast({
+                title: 'Success',
+                description: 'You have successfully logged in.',
+            });
+            return;
+        } catch(e) {
+            description = "An account with this email already exists with a different password."
+        }
       } else if (error.code === 'auth/invalid-email') {
         description = 'The email address is not valid.';
       } else if (error.code === 'auth/weak-password') {
