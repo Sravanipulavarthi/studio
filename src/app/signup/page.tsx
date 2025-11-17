@@ -19,7 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PawPrint, Loader2 } from 'lucide-react';
 import { useAuth as useAppAuth } from '@/firebase/auth/use-auth';
-import { useUser } from '@/firebase';
+import { useUser, useAuth, useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import {
   Form,
@@ -40,7 +40,9 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function SignupPage() {
-  const { signUpWithEmail, loading: authLoading } = useAppAuth();
+  const appAuth = useAppAuth();
+  const auth = useAuth();
+  const firestore = useFirestore();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
 
@@ -60,7 +62,7 @@ export default function SignupPage() {
   }, [user, router]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
-    await signUpWithEmail(data.email, data.password, data.displayName);
+    await appAuth.signUpWithEmail(auth, firestore, data.email, data.password, data.displayName);
   };
   
   if (userLoading || user) {
@@ -127,8 +129,8 @@ export default function SignupPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={authLoading}>
-                {authLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Create Account"}
+              <Button type="submit" className="w-full" disabled={appAuth.loading}>
+                {appAuth.loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Create Account"}
               </Button>
             </form>
           </Form>

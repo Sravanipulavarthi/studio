@@ -17,11 +17,10 @@ import {
   getApps,
   initializeApp,
 } from 'firebase/app';
-import { Auth, getAuth, connectAuthEmulator } from 'firebase/auth';
+import { Auth, getAuth } from 'firebase/auth';
 import {
   Firestore,
   getFirestore,
-  connectFirestoreEmulator,
 } from 'firebase/firestore';
 
 import { firebaseConfig } from './config';
@@ -35,19 +34,12 @@ let firebaseApp: FirebaseApp;
 let auth: Auth;
 let firestore: Firestore;
 
-const runningInEmulator = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR;
-
 function initializeFirebase(options: FirebaseOptions = {}) {
   if (typeof window !== 'undefined') {
     if (!getApps().length) {
       firebaseApp = initializeApp({ ...firebaseConfig, ...options });
       auth = getAuth(firebaseApp);
       firestore = getFirestore(firebaseApp);
-
-      if (runningInEmulator) {
-        connectFirestoreEmulator(firestore, 'localhost', 8080);
-        connectAuthEmulator(auth, 'http://localhost:9099');
-      }
     } else {
       firebaseApp = getApp();
       auth = getAuth(firebaseApp);

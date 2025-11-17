@@ -73,7 +73,6 @@ export function useAuth() {
       });
     } catch (error: any) {
       let description = 'An unexpected error occurred.';
-      // Handle modern and legacy error codes for invalid credentials
       if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
         description = 'Invalid email or password. Please try again.';
       } else {
