@@ -10,56 +10,17 @@
  */
 'use client';
 
-import {
-  FirebaseApp,
-  FirebaseOptions,
-  getApp,
-  getApps,
-  initializeApp,
-} from 'firebase/app';
-import { Auth, getAuth } from 'firebase/auth';
-import {
-  Firestore,
-  getFirestore,
-} from 'firebase/firestore';
-
-import { firebaseConfig } from './config';
-import { FirebaseProvider, useFirebase, useFirebaseApp, useAuth, useFirestore } from './provider';
-import { FirebaseClientProvider } from './client-provider';
-import { useCollection } from './firestore/use-collection';
-import { useDoc } from './firestore/use-doc';
-import { useUser } from './auth/use-user';
-
-let firebaseApp: FirebaseApp | null = null;
-let authInstance: Auth | null = null;
-let firestoreInstance: Firestore | null = null;
-
-function initializeFirebase(options: FirebaseOptions = {}) {
-  if (typeof window !== 'undefined') {
-    if (!getApps().length) {
-      const app = initializeApp({ ...firebaseConfig, ...options });
-      firebaseApp = app;
-      authInstance = getAuth(app);
-      firestoreInstance = getFirestore(app);
-    } else {
-      const app = getApp();
-      firebaseApp = app;
-      authInstance = getAuth(app);
-      firestoreInstance = getFirestore(app);
-    }
-  }
-  return { firebaseApp, auth: authInstance, firestore: firestoreInstance };
-}
+// This file is the "barrel" for all Firebase-related functionality.
 
 export {
-  initializeFirebase,
   FirebaseProvider,
-  FirebaseClientProvider,
-  useCollection,
-  useDoc,
-  useUser,
   useFirebase,
   useFirebaseApp,
-  useFirestore,
   useAuth,
-};
+  useFirestore,
+} from './provider';
+
+export { FirebaseClientProvider } from './client-provider';
+export { useCollection } from './firestore/use-collection';
+export { useDoc } from './firestore/use-doc';
+export { useUser } from './auth/use-user';
