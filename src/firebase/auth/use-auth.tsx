@@ -25,7 +25,7 @@ export function useAuth() {
   const firestore = useFirebaseCoreFirestore();
 
   const handleSuccessfulLogin = (user: User) => {
-    if (!firestore) return;
+    if (!firestore || !user.uid) return;
     const userRef = doc(firestore, `users/${user.uid}`);
     setDoc(userRef, {
         uid: user.uid,
@@ -42,7 +42,7 @@ export function useAuth() {
   }
 
   const signInWithGoogle = async (): Promise<void> => {
-    if (!auth || !firestore) return;
+    if (!auth) return;
     setLoading(true);
     const provider = new GoogleAuthProvider();
     try {
@@ -60,7 +60,10 @@ export function useAuth() {
   };
 
   const signInWithEmail = async (email: string, password: string): Promise<void> => {
-    if (!auth || !firestore) return;
+    if (!auth) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Firebase not initialized.' });
+      return;
+    }
     setLoading(true);
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
@@ -82,7 +85,10 @@ export function useAuth() {
   }
 
   const signUpWithEmail = async (email: string, password: string, displayName: string, isFromSignIn = false): Promise<void> => {
-    if (!auth || !firestore) return;
+    if (!auth) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Firebase not initialized.' });
+        return;
+    };
     if(!isFromSignIn) setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
@@ -96,6 +102,7 @@ export function useAuth() {
        let description = 'An unexpected error occurred.';
        console.error("Registration Error: ", error);
       if (error.code === 'auth/email-already-in-use') {
+        // This case should ideally not be hit if called from signIn, but as a safeguard.
         description = "An account with this email already exists."
       } else if (error.code === 'auth/invalid-email') {
         description = 'The email address is not valid.';

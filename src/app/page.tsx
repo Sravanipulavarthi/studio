@@ -44,7 +44,6 @@ function LoginPageContents() {
 
   useEffect(() => {
     // If we are not loading and the user is already logged in, redirect them.
-    // This is useful if they navigate back to the login page by accident.
     if (!userLoading && user) {
       router.replace('/dashboard');
     }
@@ -83,6 +82,8 @@ function LoginPageContents() {
     setResetEmail('');
   }
 
+  // The userLoading check from useUser is important here.
+  // It ensures we don't flash the login page while Firebase is still determining the auth state.
   if (userLoading || user) {
     return <LoginPageSkeleton />;
   }

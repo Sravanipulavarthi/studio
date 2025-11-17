@@ -1,11 +1,11 @@
-
 'use client';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { FirebaseApp, initializeApp, getApps } from 'firebase/app';
-import { Auth, getAuth, onAuthStateChanged } from 'firebase/auth';
-import { Firestore, getFirestore } from 'firebase/firestore';
+import { FirebaseApp } from 'firebase/app';
+import { Auth, onAuthStateChanged } from 'firebase/auth';
+import { Firestore } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
-import { firebaseConfig } from './config';
+// Import the initialized instances from the client-only file
+import { app, auth as appAuth, firestore as appFirestore } from './client';
 
 interface FirebaseContextValue {
   firebaseApp: FirebaseApp;
@@ -15,25 +15,26 @@ interface FirebaseContextValue {
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
-// Initialize Firebase outside of the component to ensure it's a singleton.
-const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const firestore = getFirestore(app);
-
 export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // onAuthStateChanged is the most reliable way to know when Firebase Auth is ready.
     // It will fire once on initial load, either with a user object or null.
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    // This check ensures we don't try to use a dummy server-side auth object.
+    if (appAuth && typeof appAuth.onAuthStateChanged === 'function') {
+      const unsubscribe = onAuthStateChanged(appAuth, (user) => {
+        setLoading(false);
+      });
+      // Cleanup subscription on unmount
+      return () => unsubscribe();
+    } else {
+      // If we're on the server, we can immediately stop "loading".
       setLoading(false);
-    });
-
-    // Cleanup subscription on unmount
-    return () => unsubscribe();
+    }
   }, []);
 
+  // During SSR or initial client load, show a loading screen.
   if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
@@ -46,7 +47,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <FirebaseContext.Provider value={{ firebaseApp: app, auth, firestore }}>
+    <FirebaseContext.Provider value={{ firebaseApp: app, auth: appAuth, firestore: appFirestore }}>
       {children}
     </FirebaseContext.Provider>
   );
