@@ -1,11 +1,11 @@
 
 'use client';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { FirebaseApp } from 'firebase/app';
-import { Auth, onAuthStateChanged } from 'firebase/auth';
-import { Firestore } from 'firebase/firestore';
+import { FirebaseApp, initializeApp, getApps } from 'firebase/app';
+import { Auth, getAuth, onAuthStateChanged } from 'firebase/auth';
+import { Firestore, getFirestore } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
-import { firebaseApp, auth, firestore } from './client';
+import { firebaseConfig } from './config';
 
 export interface FirebaseContextValue {
   firebaseApp: FirebaseApp;
@@ -15,17 +15,24 @@ export interface FirebaseContextValue {
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
+let firebaseApp: FirebaseApp;
+if (!getApps().length) {
+    firebaseApp = initializeApp(firebaseConfig);
+} else {
+    firebaseApp = getApps()[0];
+}
+const auth = getAuth(firebaseApp);
+const firestore = getFirestore(firebaseApp);
+
+
 export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      // This callback fires when the initial auth state is determined.
-      // At this point, we know Firebase Auth has initialized.
       setLoading(false);
     });
 
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
 
@@ -40,7 +47,6 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  // The context value is now stable and derived from the client-side module
   return (
     <FirebaseContext.Provider value={{ firebaseApp, auth, firestore }}>
       {children}
@@ -48,8 +54,6 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// These hooks provide a safe way to access the initialized Firebase services
-// They will only return a value after the provider has finished loading.
 export const useFirebaseApp = (): FirebaseApp => {
   const context = useContext(FirebaseContext);
   if (!context) {
