@@ -30,7 +30,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
   if (!isMounted || !instances) {
     // Render a loading state until Firebase is initialized on the client.
-    // This prevents a hydration mismatch.
+    // This prevents a hydration mismatch and ensures children only render when Firebase is ready.
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
