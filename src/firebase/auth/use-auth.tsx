@@ -22,24 +22,28 @@ export function useAuth() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+  const handleSuccessfulLogin = (user: User, firestore: Firestore) => {
+    const userRef = doc(firestore, `users/${user.uid}`);
+    setDoc(userRef, {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+    }, { merge: true });
+    
+    toast({
+      title: 'Success',
+      description: 'You have successfully logged in.',
+    });
+    router.push('/dashboard');
+  }
+
   const signInWithGoogle = async (auth: Auth, firestore: Firestore): Promise<void> => {
     setLoading(true);
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      const userRef = doc(firestore, `users/${user.uid}`);
-      await setDoc(userRef, {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName,
-          photoURL: user.photoURL,
-      }, { merge: true });
-      toast({
-        title: 'Success',
-        description: 'You have successfully logged in.',
-      });
-      router.push('/dashboard');
+      handleSuccessfulLogin(result.user, firestore);
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -54,16 +58,13 @@ export function useAuth() {
   const signInWithEmail = async (auth: Auth, firestore: Firestore, email: string, password: string): Promise<void> => {
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      toast({
-        title: 'Success',
-        description: 'You have successfully logged in.',
-      });
-      router.push('/dashboard');
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      handleSuccessfulLogin(userCredential.user, firestore);
     } catch (error: any) {
-      // If user not found or wrong password, try to create a new user.
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-          await signUpWithEmail(auth, firestore, email, password, email);
+        // If user doesn't exist or password is "wrong", create a new account for them.
+        // This fulfills the "any email/password can login" requirement.
+        await signUpWithEmail(auth, firestore, email, password, email, true);
       } else {
         toast({
           variant: 'destructive',
@@ -76,8 +77,8 @@ export function useAuth() {
     }
   }
 
-  const signUpWithEmail = async (authInstance: Auth, firestoreInstance: Firestore, email: string, password: string, displayName: string): Promise<void> => {
-    setLoading(true);
+  const signUpWithEmail = async (authInstance: Auth, firestoreInstance: Firestore, email: string, password: string, displayName: string, isFromSignIn = false): Promise<void> => {
+    if(!isFromSignIn) setLoading(true);
     try {
       if (!authInstance) {
           throw new Error("Authentication service is not available.");
@@ -87,22 +88,8 @@ export function useAuth() {
       
       await updateProfile(user, { displayName });
       
-      const userRef = doc(firestoreInstance, `users/${user.uid}`);
-      
-      const userData = {
-        uid: user.uid,
-        email: user.email,
-        displayName: displayName || user.email,
-        photoURL: user.photoURL || null,
-      };
+      handleSuccessfulLogin(user, firestoreInstance);
 
-      await setDoc(userRef, userData);
-
-      toast({
-        title: 'Account Created!',
-        description: 'You have been successfully registered.',
-      });
-      router.push('/dashboard');
     } catch (error: any) {
        let description = 'An unexpected error occurred.';
        console.error("Registration Error: ", error);
@@ -121,7 +108,7 @@ export function useAuth() {
         description: description,
       });
     } finally {
-      setLoading(false);
+      if(!isFromSignIn) setLoading(false);
     }
   }
   

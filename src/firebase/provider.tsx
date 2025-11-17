@@ -7,7 +7,7 @@ import { Firestore, getFirestore } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { firebaseConfig } from './config';
 
-export interface FirebaseContextValue {
+interface FirebaseContextValue {
   firebaseApp: FirebaseApp;
   auth: Auth;
   firestore: Firestore;
@@ -15,24 +15,22 @@ export interface FirebaseContextValue {
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
-let firebaseApp: FirebaseApp;
-if (!getApps().length) {
-    firebaseApp = initializeApp(firebaseConfig);
-} else {
-    firebaseApp = getApps()[0];
-}
-const auth = getAuth(firebaseApp);
-const firestore = getFirestore(firebaseApp);
-
+// Initialize Firebase outside of the component to ensure it's a singleton.
+const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const firestore = getFirestore(app);
 
 export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // onAuthStateChanged is the most reliable way to know when Firebase Auth is ready.
+    // It will fire once on initial load, either with a user object or null.
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setLoading(false);
     });
 
+    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
 
@@ -48,7 +46,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <FirebaseContext.Provider value={{ firebaseApp, auth, firestore }}>
+    <FirebaseContext.Provider value={{ firebaseApp: app, auth, firestore }}>
       {children}
     </FirebaseContext.Provider>
   );
@@ -77,4 +75,3 @@ export const useFirestore = (): Firestore => {
   }
   return context.firestore;
 };
-
