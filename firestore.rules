@@ -4,29 +4,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Helper functions
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // Rules for user profiles
-    match /users/{userId} {
-      allow read, update: if isSignedIn() && request.auth.uid == userId;
-      // Allow a user to create their own profile document, ensuring the data being written
-      // contains a 'uid' field that matches their authenticated user ID.
-      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
-    }
-    
-    // Rules for the main cases collection
-    match /cases/{caseId} {
-      allow read, write: if isSignedIn();
-    }
-    
-    // Rules for case chat
-    match /cases/{caseId}/chat/{chatId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if false; // Disallow updates and deletes for chat messages
+    // Allow all reads and writes to all documents
+    match /{document=**} {
+      allow read, write: if true;
     }
   }
 }

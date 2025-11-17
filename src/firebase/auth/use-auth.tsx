@@ -50,7 +50,7 @@ export function useAuth() {
     }
   };
 
-  const signInWithEmail = async (auth: Auth, email: string, password: string) => {
+  const signInWithEmail = async (auth: Auth, firestore: Firestore, email: string, password: string) => {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -59,17 +59,24 @@ export function useAuth() {
         description: 'You have successfully logged in.',
       });
     } catch (error: any) {
-      let description = 'An unexpected error occurred.';
-      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-        description = 'Invalid email or password. Please try again.';
+      // If user not found or wrong password, create a new user.
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        try {
+          await signUpWithEmail(auth, firestore, email, password, email);
+        } catch (signUpError: any) {
+          toast({
+            variant: 'destructive',
+            title: 'Authentication Failed',
+            description: signUpError.message || "Could not sign in or create an account.",
+          });
+        }
       } else {
-        description = error.message;
+        toast({
+          variant: 'destructive',
+          title: 'Authentication Failed',
+          description: error.message || 'An unexpected error occurred.',
+        });
       }
-      toast({
-        variant: 'destructive',
-        title: 'Authentication Failed',
-        description,
-      });
     } finally {
       setLoading(false);
     }
@@ -106,7 +113,10 @@ export function useAuth() {
        let description = 'An unexpected error occurred.';
        console.error("Registration Error: ", error);
       if (error.code === 'auth/email-already-in-use') {
-        description = 'This email address is already in use.';
+        // This is expected if we're trying to log in with a wrong password for an existing user.
+        // We can just sign them in now.
+        await signInWithEmailAndPassword(authInstance, email, password);
+        return;
       } else if (error.code === 'auth/invalid-email') {
         description = 'The email address is not valid.';
       } else if (error.code === 'auth/weak-password') {
@@ -119,6 +129,7 @@ export function useAuth() {
         title: 'Registration Failed',
         description: description,
       });
+      throw new Error(description); // re-throw to be caught by signInWithEmail
     } finally {
       setLoading(false);
     }

@@ -51,7 +51,7 @@ function LoginPageContents() {
   
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) return;
+    if (!auth || !firestore) return;
     if (!email || !password) {
       toast({
         variant: 'destructive',
@@ -60,7 +60,7 @@ function LoginPageContents() {
       });
       return;
     }
-    await appAuth.signInWithEmail(auth, email, password);
+    await appAuth.signInWithEmail(auth, firestore, email, password);
   };
 
   const handleGoogleLogin = async () => {
