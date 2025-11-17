@@ -2,7 +2,17 @@
 'use client';
 
 import { useState } from 'react';
-import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, type Auth, type User } from 'firebase/auth';
+import { 
+  GoogleAuthProvider, 
+  signInWithEmailAndPassword, 
+  signInWithPopup, 
+  signOut as firebaseSignOut, 
+  createUserWithEmailAndPassword, 
+  updateProfile, 
+  sendPasswordResetEmail, 
+  type Auth, 
+  type User 
+} from 'firebase/auth';
 import { doc, setDoc, updateDoc, type Firestore } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -68,6 +78,9 @@ export function useAuth() {
   const signUpWithEmail = async (authInstance: Auth, firestoreInstance: Firestore, email: string, password: string, displayName: string) => {
     setLoading(true);
     try {
+      if (!authInstance) {
+          throw new Error("Authentication service is not available.");
+      }
       const userCredential = await createUserWithEmailAndPassword(authInstance, email, password);
       const user = userCredential.user;
       
@@ -78,7 +91,7 @@ export function useAuth() {
       const userData = {
         uid: user.uid,
         email: user.email,
-        displayName: displayName,
+        displayName: displayName || user.email,
         photoURL: user.photoURL || null,
       };
 
@@ -88,11 +101,16 @@ export function useAuth() {
         title: 'Account Created!',
         description: 'You have been successfully registered.',
       });
+      // Do not redirect here, allow the useEffect in the page to handle it.
     } catch (error: any) {
        let description = 'An unexpected error occurred.';
        console.error("Registration Error: ", error);
       if (error.code === 'auth/email-already-in-use') {
         description = 'This email address is already in use.';
+      } else if (error.code === 'auth/invalid-email') {
+        description = 'The email address is not valid.';
+      } else if (error.code === 'auth/weak-password') {
+          description = 'The password is too weak.';
       } else {
         description = error.message;
       }
@@ -151,12 +169,21 @@ export function useAuth() {
 
 
   const signOut = async (auth: Auth) => {
-    await firebaseSignOut(auth);
-    router.push('/');
-    toast({
-      title: 'Logged Out',
-      description: 'You have been successfully logged out.',
-    });
+    try {
+      await firebaseSignOut(auth);
+      // The user will be redirected via the useUser hook effect on the page
+      toast({
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
+      });
+      router.push('/');
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Logout Failed",
+            description: error.message,
+        });
+    }
   };
 
   return { signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, loading, updateUserProfile, sendPasswordReset };

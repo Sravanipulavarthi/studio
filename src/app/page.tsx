@@ -44,10 +44,10 @@ function LoginPageContents() {
 
 
   useEffect(() => {
-    if (user) {
+    if (!userLoading && user) {
       router.push('/dashboard');
     }
-  }, [user, router]);
+  }, [user, userLoading, router]);
   
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,12 +82,6 @@ function LoginPageContents() {
     setIsResetDialogOpen(false);
     setResetEmail('');
   }
-
-  const handleSignOut = async () => {
-    if (!auth) return;
-    await appAuth.signOut(auth);
-  };
-
 
   if (userLoading || user) {
     return <LoginPageSkeleton />;
@@ -208,7 +202,7 @@ function LoginPageSkeleton() {
   return (
     <div className="flex flex-col items-center justify-center space-y-4">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      <p className="text-muted-foreground">Redirecting to dashboard...</p>
+      <p className="text-muted-foreground">Connecting...</p>
     </div>
   )
 }

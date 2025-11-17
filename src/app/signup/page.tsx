@@ -54,10 +54,10 @@ export default function SignupPage() {
   });
 
   useEffect(() => {
-    if (user) {
+    if (!userLoading && user) {
       router.push('/dashboard');
     }
-  }, [user, router]);
+  }, [user, userLoading, router]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     if (!auth || !firestore) {
