@@ -13,8 +13,8 @@ import { FirebaseOptions } from 'firebase/app';
 // TODO: Replace with your actual Firebase project configuration.
 export const firebaseConfig: FirebaseOptions = {
   projectId: 'vetconnect-pro-3a111',
-  appId: '1:286711431418:web:9a47c23a745893d56d7ac5',
-  apiKey: 'AIzaSyC2dE2b-v2E4F2g8H2j-k2L4M2n6O2p8Q0',
+  appId: '1:286711431418:web:324c4989935105266d7ac5',
+  apiKey: 'AIzaSyA_I-gV29xK5l_J1h8w9Y7zX6t4b1f3c2E',
   authDomain: 'vetconnect-pro-3a111.firebaseapp.com',
   messagingSenderId: '286711431418',
   storageBucket: 'vetconnect-pro-3a111.appspot.com',
