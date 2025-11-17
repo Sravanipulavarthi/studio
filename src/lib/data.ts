@@ -47,7 +47,7 @@ export const doctors = [
   },
 ];
 
-export type CaseStatus = "Reported" | "Assigned" | "Accepted" | "Visited" | "Completed";
+export type CaseStatus = "Reported" | "Assigned" | "Accepted" | "Visited" | "Completed" | "Rejected";
 
 const caseTimelineSteps: CaseStatus[] = ["Reported", "Assigned", "Accepted", "Visited", "Completed"];
 
@@ -69,6 +69,9 @@ export const cases = [
     assignedDoctor: null, 
     currentStatus: "Reported" as CaseStatus, 
     timeline: caseTimelineSteps,
+    priority: "High",
+    location: "Khammam, Telangana",
+    imageUrl: "https://picsum.photos/seed/case1/600/400",
     details: {
         aiDiagnosis: "Suspected Foot-and-Mouth Disease (FMD) based on symptoms.",
         suggestedMedicines: "Supportive care. Isolate the animal. Consult a vet immediately for confirmation. Anti-inflammatory drugs may be needed.",
@@ -85,6 +88,9 @@ export const cases = [
     assignedDoctor: "Dr. Vikram Singh", 
     currentStatus: "Assigned" as CaseStatus, 
     timeline: caseTimelineSteps,
+    priority: "High",
+    location: "Nalgonda, Telangana",
+    imageUrl: "https://picsum.photos/seed/case2/600/400",
     details: {
         aiDiagnosis: "Indicative of Peste des Petits Ruminants (PPR) or severe pneumonia.",
         suggestedMedicines: "Antibiotics for secondary infections. Keep the animal warm and hydrated. Veterinary intervention is critical.",
@@ -101,6 +107,9 @@ export const cases = [
     assignedDoctor: null, 
     currentStatus: "Reported" as CaseStatus, 
     timeline: caseTimelineSteps,
+    priority: "Medium",
+    location: "Warangal, Telangana",
+    imageUrl: null,
     details: {
         aiDiagnosis: "Possible mange (parasitic infection) or a fungal skin disease.",
         suggestedMedicines: "Antiparasitic washes or injections. A skin scraping analysis by a vet is recommended for accurate diagnosis.",
@@ -117,6 +126,9 @@ export const cases = [
     assignedDoctor: "Dr. Anjali Rao", 
     currentStatus: "Completed" as CaseStatus, 
     timeline: caseTimelineSteps,
+    priority: "Low",
+    location: "Adilabad, Telangana",
+    imageUrl: "https://picsum.photos/seed/case4/600/400",
     details: {
         aiDiagnosis: "Bacterial joint infection.",
         suggestedMedicines: "Course of broad-spectrum antibiotics was completed.",
@@ -223,6 +235,3 @@ export const vaccinationReminders = [
   { id: "VAC002", animalId: "Goat - Billy", vaccine: "PPR Vaccine", dueDate: "2024-07-25", status: "Due" },
   { id: "VAC003", animalId: "Buffalo - Bubba", vaccine: "Blackleg Vaccine", dueDate: "2024-07-10", status: "Overdue" },
 ];
-
-
-    

@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cases, doctors, CaseStatus } from "@/lib/data";
-import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2, Utensils, UserPlus, MessageSquare, Route } from "lucide-react";
+import { PawPrint, Stethoscope, Lightbulb, Pill, BookText, Upload, X, BrainCircuit, Loader2, Utensils, UserPlus, MessageSquare, Route, MapPin, AlertTriangle, Camera, Check, XCircle } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { analyzeAnimalImage } from "@/ai/flows/animal-image-analysis";
@@ -32,7 +32,7 @@ interface CaseDetailsSidebarProps {
   doctors: Doctor[];
   onClose: () => void;
   onAssignDoctor: (caseId: string, doctorName: string) => void;
-  onUpdateStatus: (caseId: string, newStatus: CaseStatus) => void;
+  onUpdateStatus: (caseId: string, newStatus: CaseStatus, updates?: Partial<Case>) => void;
 }
 
 export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor, onUpdateStatus }: CaseDetailsSidebarProps) {
@@ -46,16 +46,22 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor,
     
     const getStatusBadge = (status: string) => {
         switch (status) {
-            case "Open":
-            return <Badge variant="destructive">Open</Badge>;
-            case "In Progress":
-            return <Badge variant="secondary">In Progress</Badge>;
-            case "Closed":
-            return <Badge>Closed</Badge>;
-            default:
-            return <Badge variant="outline">{status}</Badge>;
+            case "Open": return <Badge variant="destructive">Open</Badge>;
+            case "In Progress": return <Badge variant="secondary">In Progress</Badge>;
+            case "Closed": return <Badge>Closed</Badge>;
+            case "Rejected": return <Badge variant="destructive">Rejected</Badge>;
+            default: return <Badge variant="outline">{status}</Badge>;
         }
     };
+    
+    const getPriorityBadge = (priority: string) => {
+        switch (priority) {
+            case "High": return <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3"/>High</Badge>;
+            case "Medium": return <Badge variant="secondary" className="bg-yellow-400 text-black gap-1"><AlertTriangle className="h-3 w-3"/>Medium</Badge>;
+            case "Low": return <Badge variant="outline" className="gap-1"><AlertTriangle className="h-3 w-3"/>Low</Badge>;
+            default: return <Badge variant="outline">{priority}</Badge>;
+        }
+    }
 
     const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -108,6 +114,22 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor,
         setIsDoctorDialogOpen(false);
     };
 
+    const handleAcceptCase = () => {
+        onUpdateStatus(caseData.id, 'Accepted');
+        toast({ title: "Case Accepted", description: "You can now start the treatment process." });
+    }
+
+    const handleRejectCase = () => {
+        onUpdateStatus(caseData.id, 'Rejected', { assignedDoctor: null, status: 'Open' });
+        toast({ variant: "destructive", title: "Case Rejected", description: "The case has been returned to the assignment pool." });
+        onClose();
+    }
+
+    const handleCompleteCase = () => {
+        onUpdateStatus(caseData.id, 'Completed');
+        toast({ title: "Case Completed", description: "The case has been marked as resolved." });
+    }
+
     const currentStepIndex = caseData.timeline.indexOf(caseData.currentStatus);
 
     return (
@@ -130,16 +152,42 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor,
                     </Button>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                    {/* Doctor Actions */}
+                    {caseData.currentStatus === "Assigned" && (
+                         <>
+                            <div className="flex gap-2">
+                                <Button onClick={handleAcceptCase} className="w-full"><Check className="mr-2 h-4 w-4"/> Accept Case</Button>
+                                <Button onClick={handleRejectCase} variant="destructive" className="w-full"><XCircle className="mr-2 h-4 w-4"/> Reject Case</Button>
+                            </div>
+                            <Separator />
+                         </>
+                    )}
+                    
                     {/* Animal Details */}
                     <div>
                         <h3 className="text-lg font-semibold flex items-center mb-2"><PawPrint className="mr-2 h-5 w-5 text-primary"/>Animal Details</h3>
                         <div className="grid grid-cols-2 gap-2 text-sm">
                             <p className="text-muted-foreground">Animal:</p><p className="font-medium">{caseData.animal}</p>
                             <p className="text-muted-foreground">Farmer:</p><p className="font-medium">{caseData.farmer}</p>
+                            <p className="text-muted-foreground">Location:</p><p className="font-medium flex items-center gap-1"><MapPin className="h-3 w-3"/>{caseData.location}</p>
                             <p className="text-muted-foreground">Status:</p><div>{getStatusBadge(caseData.status)}</div>
+                            <p className="text-muted-foreground">Priority:</p><div>{getPriorityBadge(caseData.priority)}</div>
                         </div>
                     </div>
                     <Separator />
+                    
+                    {caseData.imageUrl && (
+                        <>
+                            <div>
+                                <h3 className="text-lg font-semibold mb-2">Uploaded Image</h3>
+                                <div className="relative h-40 w-full rounded-lg overflow-hidden">
+                                <Image src={caseData.imageUrl} alt="Uploaded by farmer" fill className="object-cover"/>
+                                </div>
+                            </div>
+                            <Separator />
+                        </>
+                    )}
+
 
                     {/* Symptoms */}
                     <div>
@@ -173,9 +221,8 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor,
                             <div className="space-y-4">
                                 <h3 className="text-lg font-semibold flex items-center mb-2">
                                     <Route className="mr-2 h-5 w-5 text-primary"/>
-                                    Update Case Status
+                                    Update Case Progress
                                 </h3>
-                                <p className="text-sm text-muted-foreground">Simulate the doctor's progress through the case.</p>
                                 <div className="flex flex-wrap gap-2">
                                     {caseData.timeline.map((status, index) => (
                                         <Button
@@ -183,7 +230,7 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor,
                                             variant={caseData.currentStatus === status ? "default" : "outline"}
                                             size="sm"
                                             onClick={() => onUpdateStatus(caseData.id, status)}
-                                            disabled={index <= currentStepIndex}
+                                            disabled={index <= currentStepIndex || caseData.currentStatus === 'Assigned'}
                                             className={cn(index < currentStepIndex && "border-green-500 text-green-600")}
                                         >
                                             {status}
@@ -201,17 +248,26 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor,
                         <p className="text-sm text-muted-foreground bg-blue-50 border border-blue-200 p-3 rounded-md">{caseData.details.aiDiagnosis}</p>
                     </div>
                     
-                    <div className="space-y-2">
-                        <h3 className="text-lg font-semibold flex items-center mb-2"><Pill className="mr-2 h-5 w-5 text-primary"/>Suggested Medicines</h3>
-                        <p className="text-sm text-muted-foreground bg-green-50 border border-green-200 p-3 rounded-md">{caseData.details.suggestedMedicines}</p>
-                    </div>
-
                     {caseData.details.aiFoodRecommendation && (
                         <div className="space-y-2">
                             <h3 className="text-lg font-semibold flex items-center mb-2"><Utensils className="mr-2 h-5 w-5 text-primary"/>AI Food Recommendation</h3>
                             <p className="text-sm text-muted-foreground bg-orange-50 border border-orange-200 p-3 rounded-md">{caseData.details.aiFoodRecommendation}</p>
                         </div>
                     )}
+
+                    {/* Doctor Notes */}
+                    <div className="space-y-2">
+                        <h3 className="text-lg font-semibold flex items-center mb-2"><BookText className="mr-2 h-5 w-5 text-primary"/>Add Treatment Notes</h3>
+                        <Textarea placeholder="Add notes here..." defaultValue={caseData.details.doctorNotes}/>
+                    </div>
+
+                    <div className="space-y-2">
+                         <h3 className="text-lg font-semibold flex items-center mb-2"><Pill className="mr-2 h-5 w-5 text-primary"/>Upload Prescription</h3>
+                         <Button variant="outline" className="w-full">
+                            <Camera className="mr-2 h-4 w-4"/>
+                             Upload from Camera
+                         </Button>
+                    </div>
 
                     <Separator />
 
@@ -229,11 +285,6 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor,
                     </div>
                     <Separator />
                     
-                    {/* Doctor Notes */}
-                    <div className="space-y-2">
-                        <h3 className="text-lg font-semibold flex items-center mb-2"><BookText className="mr-2 h-5 w-5 text-primary"/>Doctor Notes</h3>
-                        <Textarea placeholder="Add notes here..." defaultValue={caseData.details.doctorNotes}/>
-                    </div>
                     
                     {/* Upload Photos & AI Analysis */}
                     <div className="space-y-4">
@@ -259,7 +310,7 @@ export function CaseDetailsSidebar({ caseData, doctors, onClose, onAssignDoctor,
                         )}
                     </div>
 
-                    <Button className="w-full">Save Changes</Button>
+                    <Button className="w-full" onClick={handleCompleteCase} disabled={caseData.currentStatus !== 'Visited'}>Complete Case</Button>
 
                 </CardContent>
             </Card>

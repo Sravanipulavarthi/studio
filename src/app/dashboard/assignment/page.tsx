@@ -106,19 +106,23 @@ export default function AssignmentPage() {
       });
   };
 
-  const handleUpdateStatus = (caseId: string, newStatus: CaseStatus) => {
+  const handleUpdateStatus = (caseId: string, newStatus: CaseStatus, updates: Partial<Case> = {}) => {
       const isClosed = newStatus === "Completed";
-      updateCaseInList(caseId, {
+      const finalUpdates: Partial<Case> = {
           currentStatus: newStatus,
           status: isClosed ? "Closed" : "In Progress",
-      });
+          ...updates,
+      }
+      
+      updateCaseInList(caseId, finalUpdates);
+
       toast({
           title: "Case Status Updated",
           description: `The case is now marked as "${newStatus}".`
       })
   }
 
-  const handleCreateCase = (newCaseData: Omit<Case, 'id' | 'status' | 'assignedDoctor' | 'currentStatus' | 'timeline' | 'details'> & { symptoms: string }) => {
+  const handleCreateCase = (newCaseData: Omit<Case, 'id' | 'status' | 'assignedDoctor' | 'currentStatus' | 'timeline' | 'details' | 'priority' | 'location' | 'imageUrl'> & { symptoms: string }) => {
     const newCase: Case = {
         id: `CASE${String(cases.length + 1).padStart(3, '0')}`,
         ...newCaseData,
@@ -126,6 +130,9 @@ export default function AssignmentPage() {
         assignedDoctor: null,
         currentStatus: "Reported",
         timeline: ["Reported", "Assigned", "Accepted", "Visited", "Completed"],
+        priority: "Medium",
+        location: "Unknown Location",
+        imageUrl: null,
         details: {
             aiDiagnosis: "Pending AI analysis.",
             suggestedMedicines: "Pending AI analysis.",

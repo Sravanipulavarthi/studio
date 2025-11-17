@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cases as allCases, CaseStatus } from "@/lib/data";
-import { PawPrint, CheckCircle, Clock, User } from "lucide-react";
+import { PawPrint, CheckCircle, Clock, User, XCircle } from "lucide-react";
 import { CaseDetailsSidebar } from "@/components/case-details-sidebar";
 import { doctors } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
@@ -42,12 +42,16 @@ export default function DoctorPortalPage() {
         }
     }
 
-    const handleUpdateStatus = (caseId: string, newStatus: CaseStatus) => {
+    const handleUpdateStatus = (caseId: string, newStatus: CaseStatus, updates: Partial<Case> = {}) => {
         const isClosed = newStatus === "Completed";
-        updateCaseInList(caseId, {
+        const finalUpdates: Partial<Case> = {
             currentStatus: newStatus,
             status: isClosed ? "Closed" : "In Progress",
-        });
+            ...updates,
+        }
+        
+        updateCaseInList(caseId, finalUpdates);
+        
         toast({
             title: "Case Status Updated",
             description: `Case ${caseId} is now marked as "${newStatus}".`
@@ -109,7 +113,7 @@ export default function DoctorPortalPage() {
                                             <PawPrint className="text-primary"/>
                                             <span>{c.animal} - {c.id}</span>
                                         </CardTitle>
-                                        <Badge variant={c.status === 'Closed' ? 'default' : 'secondary'}>{c.status}</Badge>
+                                        <Badge variant={c.status === 'Closed' ? 'default' : c.status === 'Rejected' ? 'destructive': 'secondary'}>{c.status}</Badge>
                                     </div>
                                 </CardHeader>
                                 <CardContent className="space-y-4 text-sm">
