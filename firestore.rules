@@ -12,8 +12,8 @@ service cloud.firestore {
     // Rules for user profiles
     match /users/{userId} {
       allow read, update: if isSignedIn() && request.auth.uid == userId;
-      // Allow a user to create their own profile document, ensuring the doc ID matches their auth UID.
-      allow create: if isSignedIn() && request.auth.uid == userId;
+      // Allow a user to create their own profile document, ensuring the data's uid matches their auth uid.
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
     }
     
     // Rules for the main cases collection
