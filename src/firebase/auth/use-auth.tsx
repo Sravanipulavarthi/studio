@@ -72,7 +72,8 @@ export function useAuth() {
       });
     } catch (error: any) {
       let description = 'An unexpected error occurred.';
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+      // Handle modern and legacy error codes for invalid credentials
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
         description = 'Invalid email or password. Please try again.';
       } else {
         description = error.message;
@@ -102,10 +103,8 @@ export function useAuth() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       
-      // 1. Update the user's profile in the Auth service
       await updateProfile(user, { displayName });
       
-      // 2. Create the user document in Firestore
       const userRef = doc(firestore, `users/${user.uid}`);
       await setDoc(userRef, {
         uid: user.uid,
@@ -118,7 +117,6 @@ export function useAuth() {
         title: 'Account Created!',
         description: 'You have been successfully registered.',
       });
-      // The onAuthStateChanged listener in useUser will redirect to dashboard
     } catch (error: any) {
        let description = 'An unexpected error occurred.';
       if (error.code === 'auth/email-already-in-use') {
