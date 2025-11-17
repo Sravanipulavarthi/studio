@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -18,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PawPrint, Loader2 } from 'lucide-react';
 import { useAuth as useAppAuth } from '@/firebase/auth/use-auth';
-import { useUser, useAuth, useFirestore } from '@/firebase';
+import { useUser } from '@/firebase';
 import {
   Form,
   FormControl,
@@ -39,8 +40,6 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function SignupPage() {
   const appAuth = useAppAuth();
-  const auth = useAuth();
-  const firestore = useFirestore();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
 
@@ -60,12 +59,8 @@ export default function SignupPage() {
   }, [user, userLoading, router]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
-    if (!auth || !firestore) {
-        console.error("Firebase not initialized");
-        return;
-    }
     // The signUpWithEmail function will now handle redirection internally on success
-    await appAuth.signUpWithEmail(auth, firestore, data.email, data.password, data.displayName || '');
+    await appAuth.signUpWithEmail(data.email, data.password, data.displayName || '');
   };
   
   if (userLoading || user) {
@@ -148,4 +143,3 @@ export default function SignupPage() {
     </div>
   );
 }
-

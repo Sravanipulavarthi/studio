@@ -23,7 +23,6 @@ export default function ProfilePage() {
   const { user } = useUser();
   const { updateUserProfile, sendPasswordReset, loading: authLoading } = useAppAuth();
   const auth = useFbAuth();
-  const firestore = useFirestore();
 
   const [displayName, setDisplayName] = useState('');
   
@@ -40,15 +39,14 @@ export default function ProfilePage() {
   };
 
   const handleSaveChanges = async () => {
-    if (!auth || !firestore || !auth.currentUser) return;
     if (displayName !== user?.displayName) {
-      await updateUserProfile(auth, firestore, auth.currentUser, { displayName });
+      await updateUserProfile({ displayName });
     }
   }
   
   const handlePasswordReset = async () => {
-    if (user?.email && auth) {
-      await sendPasswordReset(auth, user.email);
+    if (user?.email) {
+      await sendPasswordReset(user.email);
     }
   }
 

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -26,13 +27,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PawPrint, Loader2 } from 'lucide-react';
 import { useAuth as useAppAuth } from '@/firebase/auth/use-auth';
-import { useUser, useAuth, useFirestore } from '@/firebase';
+import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 function LoginPageContents() {
   const appAuth = useAppAuth();
-  const auth = useAuth();
-  const firestore = useFirestore();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
@@ -53,7 +52,6 @@ function LoginPageContents() {
   
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth || !firestore) return;
     if (!email || !password) {
       toast({
         variant: 'destructive',
@@ -63,17 +61,15 @@ function LoginPageContents() {
       return;
     }
     // The signInWithEmail function will now handle redirection internally on success
-    await appAuth.signInWithEmail(auth, firestore, email, password);
+    await appAuth.signInWithEmail(email, password);
   };
 
   const handleGoogleLogin = async () => {
-    if (!auth || !firestore) return;
     // The signInWithGoogle function will now handle redirection internally on success
-    await appAuth.signInWithGoogle(auth, firestore);
+    await appAuth.signInWithGoogle();
   };
   
   const handlePasswordReset = async () => {
-    if (!auth) return;
     if (!resetEmail) {
       toast({
         variant: 'destructive',
@@ -82,7 +78,7 @@ function LoginPageContents() {
       });
       return;
     }
-    await appAuth.sendPasswordReset(auth, resetEmail);
+    await appAuth.sendPasswordReset(resetEmail);
     setIsResetDialogOpen(false);
     setResetEmail('');
   }
@@ -220,4 +216,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
 

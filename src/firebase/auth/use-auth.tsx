@@ -10,10 +10,9 @@ import {
   createUserWithEmailAndPassword, 
   updateProfile, 
   sendPasswordResetEmail, 
-  type Auth, 
   type User 
 } from 'firebase/auth';
-import { doc, setDoc, updateDoc, type Firestore } from 'firebase/firestore';
+import { doc, setDoc, updateDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useAuth as useFirebaseCoreAuth, useFirestore as useFirebaseCoreFirestore } from '@/firebase';
@@ -86,9 +85,6 @@ export function useAuth() {
     if (!auth || !firestore) return;
     if(!isFromSignIn) setLoading(true);
     try {
-      if (!auth) {
-          throw new Error("Authentication service is not available.");
-      }
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       
@@ -118,8 +114,9 @@ export function useAuth() {
     }
   }
   
-  const updateUserProfile = async (user: User, updates: { displayName?: string }) => {
-    if (!user || !firestore) return;
+  const updateUserProfile = async (updates: { displayName?: string }) => {
+    if (!auth?.currentUser || !firestore) return;
+    const user = auth.currentUser;
     setLoading(true);
     try {
       await updateProfile(user, updates);
