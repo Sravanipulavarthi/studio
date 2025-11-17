@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useUser } from '@/firebase';
+import { useUser, useAuth as useFbAuth, useFirestore } from '@/firebase';
 import {
   Card,
   CardContent,
@@ -16,14 +16,14 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useState, useEffect } from 'react';
-import { useToast } from '@/hooks/use-toast';
 import { useAuth as useAppAuth } from '@/firebase/auth/use-auth';
 import { Loader2 } from 'lucide-react';
 
 export default function ProfilePage() {
   const { user } = useUser();
   const { updateUserProfile, sendPasswordReset, loading: authLoading } = useAppAuth();
-  const { toast } = useToast();
+  const auth = useFbAuth();
+  const firestore = useFirestore();
 
   const [displayName, setDisplayName] = useState('');
   
@@ -40,14 +40,15 @@ export default function ProfilePage() {
   };
 
   const handleSaveChanges = async () => {
+    if (!auth || !firestore) return;
     if (displayName !== user?.displayName) {
-      await updateUserProfile({ displayName });
+      await updateUserProfile(auth, firestore, { displayName });
     }
   }
   
   const handlePasswordReset = async () => {
-    if (user?.email) {
-      await sendPasswordReset(user.email);
+    if (user?.email && auth) {
+      await sendPasswordReset(auth, user.email);
     }
   }
 

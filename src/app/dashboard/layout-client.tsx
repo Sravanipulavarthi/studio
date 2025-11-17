@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -8,7 +9,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/firebase";
-import { useAuth } from "@/firebase/auth/use-auth";
+import { useAuth as useAppAuth } from "@/firebase/auth/use-auth";
+import { useAuth } from "@/firebase/index";
 
 
 export default function DashboardLayoutClient({
@@ -18,7 +20,8 @@ export default function DashboardLayoutClient({
 }) {
   const [isClient, setIsClient] = useState(false)
   const { user } = useUser();
-  const { signOut } = useAuth();
+  const appAuth = useAppAuth();
+  const auth = useAuth();
 
   useEffect(() => {
     setIsClient(true)
@@ -32,6 +35,11 @@ export default function DashboardLayoutClient({
     if (!name) return "U";
     return name.charAt(0).toUpperCase();
   };
+
+  const handleSignOut = async () => {
+    if (!auth) return;
+    await appAuth.signOut(auth);
+  }
 
   return (
     <SidebarProvider>
@@ -63,7 +71,7 @@ export default function DashboardLayoutClient({
               </Link>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={signOut}>Logout</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleSignOut}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>

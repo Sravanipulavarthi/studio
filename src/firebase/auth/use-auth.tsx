@@ -6,21 +6,18 @@ import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOu
 import { doc, setDoc, updateDoc, type Firestore } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useAuth as useFirebaseAuth, useFirestore as useFirebaseFirestore } from '@/firebase';
 
 export function useAuth() {
-  const auth = useFirebaseAuth();
-  const firestore = useFirebaseFirestore();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const signInWithGoogle = async () => {
-    if (!auth) {
+  const signInWithGoogle = async (auth: Auth, firestore: Firestore) => {
+    if (!auth || !firestore) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Firebase authentication is not available.',
+        description: 'Firebase is not available.',
       });
       return;
     }
@@ -29,16 +26,14 @@ export function useAuth() {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      if (firestore) {
-        const user = result.user;
-        const userRef = doc(firestore, `users/${user.uid}`);
-        await setDoc(userRef, {
-            uid: user.uid,
-            email: user.email,
-            displayName: user.displayName,
-            photoURL: user.photoURL,
-        }, { merge: true });
-      }
+      const user = result.user;
+      const userRef = doc(firestore, `users/${user.uid}`);
+      await setDoc(userRef, {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+          photoURL: user.photoURL,
+      }, { merge: true });
       toast({
         title: 'Success',
         description: 'You have successfully logged in.',
@@ -54,7 +49,7 @@ export function useAuth() {
     }
   };
 
-  const signInWithEmail = async (email: string, password: string) => {
+  const signInWithEmail = async (auth: Auth, email: string, password: string) => {
     if (!auth) {
       toast({
         variant: 'destructive',
@@ -97,11 +92,14 @@ export function useAuth() {
       await updateProfile(user, { displayName });
       
       const userRef = doc(firestoreInstance, `users/${user.uid}`);
-      const userData: {uid: string, email: string | null, displayName: string | null} = {
+      const userData: {uid: string, email: string | null, displayName: string | null, photoURL?: string} = {
         uid: user.uid,
         email: user.email,
         displayName: displayName,
       };
+      if (user.photoURL) {
+        userData.photoURL = user.photoURL;
+      }
 
       await setDoc(userRef, userData);
 
@@ -126,7 +124,7 @@ export function useAuth() {
     }
   }
   
-  const updateUserProfile = async (updates: { displayName?: string }) => {
+  const updateUserProfile = async (auth: Auth, firestore: Firestore, updates: { displayName?: string }) => {
     if (!auth?.currentUser || !firestore) return;
     setLoading(true);
     try {
@@ -150,7 +148,7 @@ export function useAuth() {
     }
   }
   
-  const sendPasswordReset = async (email: string) => {
+  const sendPasswordReset = async (auth: Auth, email: string) => {
     if (!auth) return;
     setLoading(true);
     try {
@@ -171,7 +169,7 @@ export function useAuth() {
   };
 
 
-  const signOut = async () => {
+  const signOut = async (auth: Auth) => {
     if (!auth) {
       toast({
         variant: 'destructive',

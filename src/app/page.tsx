@@ -26,11 +26,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PawPrint, Loader2 } from 'lucide-react';
 import { useAuth as useAppAuth } from '@/firebase/auth/use-auth';
-import { useUser } from '@/firebase';
+import { useUser, useAuth, useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 function LoginPageContents() {
-  const { signInWithGoogle, signInWithEmail, sendPasswordReset, loading: authLoading } = useAppAuth();
+  const appAuth = useAppAuth();
+  const auth = useAuth();
+  const firestore = useFirestore();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
@@ -57,7 +59,13 @@ function LoginPageContents() {
       });
       return;
     }
-    await signInWithEmail(email, password);
+    if (!auth) return;
+    await appAuth.signInWithEmail(auth, email, password);
+  };
+
+  const handleGoogleLogin = async () => {
+    if (!auth || !firestore) return;
+    await appAuth.signInWithGoogle(auth, firestore);
   };
   
   const handlePasswordReset = async () => {
@@ -69,10 +77,17 @@ function LoginPageContents() {
       });
       return;
     }
-    await sendPasswordReset(resetEmail);
+    if (!auth) return;
+    await appAuth.sendPasswordReset(auth, resetEmail);
     setIsResetDialogOpen(false);
     setResetEmail('');
   }
+
+  const handleSignOut = async () => {
+    if (!auth) return;
+    await appAuth.signOut(auth);
+  };
+
 
   if (userLoading || user) {
     return <LoginPageSkeleton />;
@@ -104,6 +119,7 @@ function LoginPageContents() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
                 />
               </div>
               <div className="space-y-2">
@@ -124,10 +140,11 @@ function LoginPageContents() {
                   required 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={authLoading}>
-                {authLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login with Email"}
+              <Button type="submit" className="w-full" disabled={appAuth.loading}>
+                {appAuth.loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login with Email"}
               </Button>
             </div>
           </form>
@@ -139,8 +156,8 @@ function LoginPageContents() {
                 <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
             </div>
           </div>
-          <Button variant="outline" className="w-full" onClick={signInWithGoogle} disabled={authLoading}>
-              {authLoading ? (
+          <Button variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={appAuth.loading}>
+              {appAuth.loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Please wait...
@@ -167,13 +184,14 @@ function LoginPageContents() {
             </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="space-y-2">
-                <Label htmlFor="reset-email">Email</Label>
+                <Label htmlFor="reset-email">Email for password reset</Label>
                 <Input
                     id="reset-email"
                     type="email"
                     placeholder="user@example.com"
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
+                    autoComplete="email"
                 />
             </div>
             <AlertDialogFooter>
