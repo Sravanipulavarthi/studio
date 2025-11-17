@@ -40,9 +40,9 @@ export default function ProfilePage() {
   };
 
   const handleSaveChanges = async () => {
-    if (!auth || !firestore) return;
+    if (!auth || !firestore || !auth.currentUser) return;
     if (displayName !== user?.displayName) {
-      await updateUserProfile(auth, firestore, { displayName });
+      await updateUserProfile(auth, firestore, auth.currentUser, { displayName });
     }
   }
   

@@ -51,6 +51,7 @@ function LoginPageContents() {
   
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) return;
     if (!email || !password) {
       toast({
         variant: 'destructive',
@@ -59,7 +60,6 @@ function LoginPageContents() {
       });
       return;
     }
-    if (!auth) return;
     await appAuth.signInWithEmail(auth, email, password);
   };
 
@@ -69,6 +69,7 @@ function LoginPageContents() {
   };
   
   const handlePasswordReset = async () => {
+    if (!auth) return;
     if (!resetEmail) {
       toast({
         variant: 'destructive',
@@ -77,7 +78,6 @@ function LoginPageContents() {
       });
       return;
     }
-    if (!auth) return;
     await appAuth.sendPasswordReset(auth, resetEmail);
     setIsResetDialogOpen(false);
     setResetEmail('');

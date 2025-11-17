@@ -61,7 +61,6 @@ export default function SignupPage() {
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     if (!auth || !firestore) {
-        // This case should ideally not happen if Firebase is initialized correctly
         console.error("Firebase not initialized");
         return;
     }

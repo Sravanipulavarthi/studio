@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, type Auth } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, type Auth, type User } from 'firebase/auth';
 import { doc, setDoc, updateDoc, type Firestore } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -13,15 +13,6 @@ export function useAuth() {
   const router = useRouter();
 
   const signInWithGoogle = async (auth: Auth, firestore: Firestore) => {
-    if (!auth || !firestore) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Firebase is not available.',
-      });
-      return;
-    }
-
     setLoading(true);
     const provider = new GoogleAuthProvider();
     try {
@@ -50,15 +41,6 @@ export function useAuth() {
   };
 
   const signInWithEmail = async (auth: Auth, email: string, password: string) => {
-    if (!auth) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Firebase authentication is not available.',
-      });
-      return;
-    }
-
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -93,7 +75,6 @@ export function useAuth() {
       
       const userRef = doc(firestoreInstance, `users/${user.uid}`);
       
-      // This is the critical fix: ensuring the UID is part of the document data.
       const userData = {
         uid: user.uid,
         email: user.email,
@@ -109,7 +90,7 @@ export function useAuth() {
       });
     } catch (error: any) {
        let description = 'An unexpected error occurred.';
-       console.error("Registration Error: ", error); // Added for debugging
+       console.error("Registration Error: ", error);
       if (error.code === 'auth/email-already-in-use') {
         description = 'This email address is already in use.';
       } else {
@@ -125,13 +106,13 @@ export function useAuth() {
     }
   }
   
-  const updateUserProfile = async (auth: Auth, firestore: Firestore, updates: { displayName?: string }) => {
-    if (!auth?.currentUser || !firestore) return;
+  const updateUserProfile = async (auth: Auth, firestore: Firestore, user: User, updates: { displayName?: string }) => {
+    if (!user) return;
     setLoading(true);
     try {
-      await updateProfile(auth.currentUser, updates);
+      await updateProfile(user, updates);
 
-      const userRef = doc(firestore, `users/${auth.currentUser.uid}`);
+      const userRef = doc(firestore, `users/${user.uid}`);
       await updateDoc(userRef, updates);
       
       toast({
@@ -150,7 +131,6 @@ export function useAuth() {
   }
   
   const sendPasswordReset = async (auth: Auth, email: string) => {
-    if (!auth) return;
     setLoading(true);
     try {
       await sendPasswordResetEmail(auth, email);
@@ -171,14 +151,6 @@ export function useAuth() {
 
 
   const signOut = async (auth: Auth) => {
-    if (!auth) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Firebase authentication is not available.',
-      });
-      return;
-    }
     await firebaseSignOut(auth);
     router.push('/');
     toast({
