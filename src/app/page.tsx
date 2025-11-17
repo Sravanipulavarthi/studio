@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -59,12 +58,10 @@ function LoginPageContents() {
       });
       return;
     }
-    // The signInWithEmail function will now handle redirection internally on success
     await appAuth.signInWithEmail(email, password);
   };
 
   const handleGoogleLogin = async () => {
-    // The signInWithGoogle function will now handle redirection internally on success
     await appAuth.signInWithGoogle();
   };
   
@@ -85,7 +82,12 @@ function LoginPageContents() {
   // The userLoading check from useUser is important here.
   // It ensures we don't flash the login page while Firebase is still determining the auth state.
   if (userLoading || user) {
-    return <LoginPageSkeleton />;
+    return (
+        <div className="flex flex-col items-center justify-center space-y-4">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            <p className="text-muted-foreground">Connecting...</p>
+        </div>
+    );
   }
 
   return (
@@ -199,15 +201,6 @@ function LoginPageContents() {
   )
 }
 
-function LoginPageSkeleton() {
-  return (
-    <div className="flex flex-col items-center justify-center space-y-4">
-      <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      <p className="text-muted-foreground">Connecting...</p>
-    </div>
-  )
-}
-
 
 export default function LoginPage() {
 
@@ -217,5 +210,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-

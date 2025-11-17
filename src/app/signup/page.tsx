@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -38,7 +37,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export default function SignupPage() {
+export default function SignupPageClient() {
   const appAuth = useAppAuth();
   const { user, loading: userLoading } = useUser();
   const router = useRouter();
@@ -59,7 +58,6 @@ export default function SignupPage() {
   }, [user, userLoading, router]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
-    // The signUpWithEmail function will now handle redirection internally on success
     await appAuth.signUpWithEmail(data.email, data.password, data.displayName || '');
   };
   
