@@ -32,6 +32,7 @@ const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/dashboard/diagnosis", icon: FilePlus2, label: "New Diagnosis" },
   { href: "/dashboard/doctors", icon: Stethoscope, label: "Doctors" },
+  { href: "/dashboard/doctor", icon: Users, label: "Doctor Portal" },
   { href: "/dashboard/history", icon: History, label: "Case History" },
   { href: "/dashboard/records", icon: Archive, label: "Records" },
   { href: "/dashboard/assignment", icon: Users, label: "Manual Assignment" },
@@ -59,7 +60,7 @@ export function DashboardNav() {
             <SidebarMenuItem key={item.href}>
               <Link href={item.href}>
                 <SidebarMenuButton
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
                   tooltip={item.label}
                 >
                   <item.icon />
