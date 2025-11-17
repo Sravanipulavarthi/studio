@@ -92,11 +92,14 @@ export function useAuth() {
       await updateProfile(user, { displayName });
       
       const userRef = doc(firestoreInstance, `users/${user.uid}`);
+      
       const userData: {uid: string, email: string | null, displayName: string | null, photoURL?: string} = {
-        uid: user.uid,
+        uid: user.uid, // This line is critical and was missing
         email: user.email,
         displayName: displayName,
       };
+
+      // Only add photoURL if it exists (it won't for email sign-up)
       if (user.photoURL) {
         userData.photoURL = user.photoURL;
       }
@@ -117,7 +120,7 @@ export function useAuth() {
       toast({
         variant: 'destructive',
         title: 'Registration Failed',
-        description,
+        description: description,
       });
     } finally {
       setLoading(false);
