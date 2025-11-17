@@ -44,10 +44,9 @@ let firestore: Firestore;
 const runningInEmulator = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR;
 
 function initializeFirebase(options: FirebaseOptions = {}) {
-  // Check if we are in a browser environment before initializing
   if (typeof window !== 'undefined') {
     if (!getApps().length) {
-      firebaseApp = initializeApp(Object.assign(firebaseConfig, options));
+      firebaseApp = initializeApp({ ...firebaseConfig, ...options });
       auth = getAuth(firebaseApp);
       firestore = getFirestore(firebaseApp);
 
@@ -61,7 +60,8 @@ function initializeFirebase(options: FirebaseOptions = {}) {
       firestore = getFirestore(firebaseApp);
     }
   }
-  
+  // This function might be called on the server, so we return undefined instances.
+  // The hooks and components are designed to handle this gracefully.
   return { firebaseApp, auth, firestore };
 }
 
