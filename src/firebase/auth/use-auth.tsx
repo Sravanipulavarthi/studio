@@ -1,14 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signOut as firebaseSignOut } from 'firebase/auth';
 import { useAuth as useFirebaseAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export function useAuth() {
   const auth = useFirebaseAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const signInWithGoogle = async () => {
     if (!auth) {
@@ -39,5 +41,22 @@ export function useAuth() {
     }
   };
 
-  return { signInWithGoogle, loading };
+  const signOut = async () => {
+    if (!auth) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Firebase authentication is not available.',
+      });
+      return;
+    }
+    await firebaseSignOut(auth);
+    router.push('/');
+    toast({
+      title: 'Logged Out',
+      description: 'You have been successfully logged out.',
+    });
+  };
+
+  return { signInWithGoogle, signOut, loading };
 }

@@ -18,6 +18,7 @@ import {
   LogOut,
   User,
   HeartPulse,
+  Settings,
 } from "lucide-react";
 import {
   Sidebar,
@@ -49,6 +50,7 @@ const doctorNavItems = [
 
 const generalNavItems = [
     { href: "/dashboard/alerts", icon: Bell, label: "Alerts" },
+    { href: "/dashboard/profile", icon: Settings, label: "Profile Settings" },
     { href: "/dashboard/support", icon: Phone, label: "Support" },
 ];
 

@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardNav } from "@/components/dashboard-nav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/firebase";
+import { useAuth } from "@/firebase/auth/use-auth";
+
 
 export default function DashboardLayoutClient({
   children,
@@ -15,6 +18,7 @@ export default function DashboardLayoutClient({
 }) {
   const [isClient, setIsClient] = useState(false)
   const { user } = useUser();
+  const { signOut } = useAuth();
 
   useEffect(() => {
     setIsClient(true)
@@ -52,10 +56,14 @@ export default function DashboardLayoutClient({
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>{user?.displayName || "My Account"}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <Link href="/dashboard/profile">
+                <DropdownMenuItem>
+                    Settings
+                </DropdownMenuItem>
+              </Link>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem onClick={signOut}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
