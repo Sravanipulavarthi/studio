@@ -12,10 +12,10 @@ import { FirebaseOptions } from 'firebase/app';
 
 // TODO: Replace with your actual Firebase project configuration.
 export const firebaseConfig: FirebaseOptions = {
-  apiKey: "REPLACE_WITH_YOUR_API_KEY",
-  authDomain: "REPLACE_WITH_YOUR_AUTH_DOMAIN",
-  projectId: "REPLACE_WITH_YOUR_PROJECT_ID",
-  storageBucket: "REPLACE_WITH_YOUR_STORAGE_BUCKET",
-  messagingSenderId: "REPLACE_WITH_YOUR_MESSAGING_SENDER_ID",
-  appId: "REPLACE_WITH_YOUR_APP_ID",
+  projectId: "studio-9658025733-11f2c",
+  appId: "1:1054919658266:web:df29c643ec34e58cbbfaa3",
+  apiKey: "AIzaSyDzd2-ypsXW75BsbEuoh8X2tU_WwyQye-c",
+  authDomain: "studio-9658025733-11f2c.firebaseapp.com",
+  measurementId: "",
+  messagingSenderId: "1054919658266"
 };
