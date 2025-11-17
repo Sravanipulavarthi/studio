@@ -8,9 +8,9 @@ import { firebaseConfig } from './config';
 import { Loader2 } from 'lucide-react';
 
 export interface FirebaseContextValue {
-  firebaseApp: FirebaseApp | null;
-  auth: Auth | null;
-  firestore: Firestore | null;
+  firebaseApp: FirebaseApp;
+  auth: Auth;
+  firestore: Firestore;
 }
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
@@ -20,13 +20,13 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // This effect runs once on the client to initialize Firebase
-    if (typeof window !== 'undefined' && !instances) {
+    if (typeof window !== 'undefined') {
       const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
       const auth = getAuth(app);
       const firestore = getFirestore(app);
       setInstances({ firebaseApp: app, auth, firestore });
     }
-  }, [instances]);
+  }, []);
 
   if (!instances) {
     // Render a loading state until Firebase is initialized.
@@ -35,7 +35,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-muted-foreground">Initializing Application...</p>
+          <p className="text-muted-foreground">Connecting to Services...</p>
         </div>
       </div>
     );
@@ -48,21 +48,18 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export const useFirebase = () => {
+export const useFirebase = (): FirebaseContextValue | null => {
   return useContext(FirebaseContext);
 };
 
-export const useFirebaseApp = () => {
-  const context = useContext(FirebaseContext);
-  return context?.firebaseApp ?? null;
+export const useFirebaseApp = (): FirebaseApp | null => {
+  return useContext(FirebaseContext)?.firebaseApp ?? null;
 };
 
-export const useAuth = () => {
-  const context = useContext(FirebaseContext);
-  return context?.auth ?? null;
+export const useAuth = (): Auth | null => {
+  return useContext(FirebaseContext)?.auth ?? null;
 };
 
-export const useFirestore = () => {
-  const context = useContext(FirebaseContext);
-  return context?.firestore ?? null;
+export const useFirestore = (): Firestore | null => {
+  return useContext(FirebaseContext)?.firestore ?? null;
 };
